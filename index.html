@@ -100,21 +100,21 @@
         }
 
         .burger-menu-btn {
-            padding: 8px 12px;
-            border: 1px solid rgba(0, 0, 0, 0.1);
-            background: rgba(255, 255, 255, 0.8);
-            border-radius: 6px;
+            padding: 8px;
+            border: none;
+            background: none;
             font-size: 18px;
             cursor: pointer;
-            transition: all 0.15s ease;
-            opacity: 0.7;
+            transition: opacity 0.15s ease;
+            opacity: 0.45;
             min-width: auto;
             line-height: 1;
+            color: inherit;
         }
 
         .burger-menu-btn:hover {
-            opacity: 1;
-            background: white;
+            opacity: 0.85;
+            background: none;
         }
 
         .burger-menu {
@@ -151,6 +151,18 @@
 
         .burger-menu-item:active {
             background: rgba(0, 0, 0, 0.1);
+        }
+
+        .burger-menu-item.active {
+            background: rgba(0, 0, 0, 0.05);
+            font-weight: 600;
+        }
+
+        .pregnancy-warning {
+            color: #d97706;
+            font-size: 13px;
+            margin-right: 3px;
+            vertical-align: middle;
         }
 
         /* Tabs container and buttons */
@@ -732,49 +744,56 @@
             z-index: 200;
         }
 
-        .search-icon-right {
+        .search-icon-left {
             position: absolute;
-            right: 14px;
+            left: 13px;
             top: 50%;
             transform: translateY(-50%);
             color: var(--primary);
-            opacity: 0.5;
+            opacity: 0.35;
             pointer-events: none;
             z-index: 101;
             display: flex;
             align-items: center;
-            transition: opacity 0.15s ease;
         }
 
-        .search-icon-right.hidden {
-            display: none;
-        }
-
-        .search-enter-hint {
+        .search-collapse-btn {
             position: absolute;
-            right: 14px;
+            right: 8px;
             top: 50%;
             transform: translateY(-50%);
-            color: var(--primary);
-            opacity: 0;
-            pointer-events: none;
-            z-index: 101;
-            transition: opacity 0.15s ease;
-        }
-
-        .search-enter-hint.visible {
-            opacity: 0.5;
-            pointer-events: auto;
+            width: 32px;
+            height: 32px;
+            min-width: 0;
+            padding: 0;
+            flex: none;
+            border: none;
+            background: none;
             cursor: pointer;
+            color: rgba(0, 0, 0, 0.28);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 101;
+            border-radius: 6px;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            transition: color 0.15s ease;
         }
 
-        .search-enter-hint.visible:active {
-            opacity: 0.8;
+        .search-collapse-btn:hover,
+        .search-collapse-btn:active {
+            color: rgba(0, 0, 0, 0.6);
+        }
+
+
+        .search-container.has-camera #searchInput {
+            padding-right: 72px;
         }
 
         .search-camera-btn {
             position: absolute;
-            right: 16px;
+            right: 42px;
             top: 50%;
             transform: translateY(-50%);
             color: var(--primary);
@@ -852,8 +871,8 @@
         #searchInput {
             width: 100%;
             padding: 16px;
-            padding-left: 16px;
-            padding-right: 44px; /* Rom for kamera/enter-knapp */
+            padding-left: 38px;
+            padding-right: 44px;
             border: 1px solid rgba(0, 0, 0, 0.1);
             border-radius: 12px;
             font-size: 16px;
@@ -1035,56 +1054,40 @@
             box-sizing: border-box;
         }
 
-        .footer-handle {
-            display: flex;
-            justify-content: center;
-            padding: 2px 0 10px;
-            cursor: pointer;
-            touch-action: manipulation;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        .footer-handle-bar {
-            width: 36px;
-            height: 4px;
-            background: rgba(0, 0, 0, 0.12);
-            border-radius: 2px;
-            transition: background 0.15s ease;
-        }
-
-        .footer-handle:hover .footer-handle-bar,
-        .footer-handle:active .footer-handle-bar {
-            background: rgba(0, 0, 0, 0.25);
-        }
-
-        .sticky-footer.collapsed .search-container {
+        .sticky-footer.collapsed {
             display: none;
         }
 
-        .sticky-footer.collapsed .footer-handle {
-            padding: 4px 0;
-        }
-
-        .share-header-btn {
-            display: flex;
+        .search-fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 48px;
+            height: 48px;
+            min-width: 0;
+            padding: 0;
+            flex: none;
+            border-radius: 12px;
+            background: white;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+            display: none;
             align-items: center;
-            padding: 7px 13px;
-            background: var(--primary);
-            color: white;
-            border: none;
-            border-radius: 20px;
-            font-family: inherit;
-            font-size: 13px;
-            font-weight: 600;
+            justify-content: center;
+            z-index: 1001;
             cursor: pointer;
-            white-space: nowrap;
-            transition: background 0.15s ease;
+            color: var(--primary);
             touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            transition: box-shadow 0.15s ease;
         }
 
-        .share-header-btn:active {
-            background: var(--primary-hover);
+        .search-fab:hover,
+        .search-fab:active {
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
         }
+
+
 
         .action-buttons {
             display: flex;
@@ -2457,12 +2460,16 @@
         <header>
             <div style="display: flex; align-items: center; gap: 10px;">
                 <img src="Grafikk/handlelitt-logo-clean.png" alt="Handlelitt" id="app-title" style="height: 28px; cursor: pointer; user-select: none;">
-                <button class="share-header-btn" id="collaborateBtn" onclick="showCollaborateModal()">
-                    <span id="collaborateBtnText">Del liste</span>
-                </button>
             </div>
-            <div style="position: relative;">
-                <button class="burger-menu-btn" onclick="toggleBurgerMenu()" aria-label="Meny">☰</button>
+            <div style="position: relative; display: flex; align-items: center; gap: 6px;">
+                <button class="burger-menu-btn" id="collaborateBtn" onclick="showCollaborateModal()" aria-label="Del liste" title="Del liste" style="display: flex; align-items: center; justify-content: center;">
+                    <span id="collaborateBtnText" style="display:none"></span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                    </svg>
+                </button>
+                <button class="burger-menu-btn" onclick="toggleBurgerMenu(event)" aria-label="Meny">☰</button>
                 <div id="burgerMenu" class="burger-menu" style="display: none;">
                     <div id="languageMenuItems" style="display: none;">
                         <button class="burger-menu-item" onclick="setLanguage('no'); closeBurgerMenu();" id="burger-lang-no">
@@ -2475,6 +2482,9 @@
                     </div>
                     <button class="burger-menu-item" id="startGameMenuItem" onclick="showGameSetupModal(); closeBurgerMenu();" style="display: none;">
                         🎮
+                    </button>
+                    <button class="burger-menu-item" onclick="showJoinListModal(); closeBurgerMenu();">
+                        🔗 Koble til liste
                     </button>
                     <button class="burger-menu-item" onclick="showInfoModal(); closeBurgerMenu();" id="burger-about">
                         Om
@@ -2521,23 +2531,19 @@
 
     <!-- Sticky Footer -->
     <div class="sticky-footer" id="stickyFooter">
-        <div class="footer-handle" onclick="toggleFooter()">
-            <div class="footer-handle-bar"></div>
-        </div>
         <div class="search-container">
+            <div class="search-icon-left" id="searchIconLeft">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                </svg>
+            </div>
             <textarea id="searchInput" placeholder="" rows="1"></textarea>
-            <div class="search-icon-right" id="searchIconRight">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="11" cy="11" r="8"/>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            <button class="search-collapse-btn" onclick="toggleFooter()" aria-label="Skjul søk" title="Skjul søk">
+                <svg width="16" height="3" viewBox="0 0 16 3">
+                    <rect x="0" y="0" width="16" height="3" rx="1.5" fill="currentColor"/>
                 </svg>
-            </div>
-            <div class="search-enter-hint" id="searchEnterHint">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="3 9.5 3 4 13 4 13 9.5"></polyline>
-                    <polyline points="6 7 3 9.5 0.5 7"></polyline>
-                </svg>
-            </div>
+            </button>
             <button class="search-camera-btn" id="cameraScanBtn" onclick="openCameraScanner()" aria-label="Scan oppskrift" title="Scan oppskrift">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
@@ -2548,6 +2554,14 @@
             <div id="autocomplete"></div>
         </div>
     </div>
+
+    <!-- Search FAB (shown when footer is collapsed) -->
+    <button class="search-fab" id="searchFab" onclick="toggleFooter()" aria-label="Åpne søk">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </svg>
+    </button>
 
     <!-- Collaborate Modal (Del/Bli med) -->
     <div class="modal" id="collaborateModal">
@@ -3615,6 +3629,49 @@
         let globalCategoriesCache = null;
         let sharedListUnsubscribe = null;  // Legacy - kan fjernes senere
 
+        let pregnancyMode = localStorage.getItem('hl_pregnancyMode') === 'true';
+
+        const PREGNANCY_UNSAFE = [
+            // Rått kjøtt og spekemat
+            'spekeskinke', 'spekepølse', 'spekemat', 'fenalår', 'salami', 'chorizo',
+            'prosciutto', 'parmaskinke', 'serrano', 'bresaola', 'coppa', 'carpaccio',
+            'tartar', 'tartare', 'parma',
+            // Fisk — råt, raket og rovfisk
+            'rakfisk', 'rakørret', 'sashimi', 'sushi',
+            'sverdfisk', 'haifisk', 'skate', 'gjedde', 'abbor',
+            'fiskelever', 'svolværpostei', 'lofotpostei',
+            // Lever og tran
+            'lever', 'fiskeleverolje', 'trantilskudd',
+            // Myke oster og upasteurisert
+            'brie', 'camembert', 'gorgonzola', 'roquefort', 'stilton',
+            'blåost', 'blåmuggost', 'kittost', 'chevré', 'chevre',
+            'upasteurisert',
+            // Alkohol
+            'øl', 'vin', 'hvitvin', 'rødvin', 'rosé', 'champagne', 'prosecco',
+            'cider', 'akevitt', 'gin', 'vodka', 'whisky', 'whiskey', 'brennevin', 'konjakk',
+            // Energidrikker
+            'monster', 'red bull', 'redbull', 'energidrikk',
+            // Spirer
+            'spirer', 'bønnespirer',
+        ];
+
+        function isPregnancyUnsafe(name) {
+            if (!pregnancyMode) return false;
+            const lower = name.toLowerCase();
+            return PREGNANCY_UNSAFE.some(kw => {
+                const escaped = kw.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                return new RegExp(`(^|[\\s,])${escaped}($|[\\s,])`, 'i').test(` ${lower} `);
+            });
+        }
+
+        function togglePregnancyMode() {
+            pregnancyMode = !pregnancyMode;
+            localStorage.setItem('hl_pregnancyMode', pregnancyMode);
+            updateUI();
+            renderList();
+            showToast(pregnancyMode ? '🤰 Graviditetsvarsel aktivert' : 'Graviditetsvarsel deaktivert');
+        }
+
         const FILLER_WORDS = [
             'kan', 'du', 'handle', 'kjøpe', 'hente', 'få', 'tak', 'i', 'trenger', 'må', 'ha',
             'litt', 'noe', 'noen', 'en', 'et', 'ei', 'eller', 'også', 'takk', 'tusen', 'vennligst',
@@ -3768,8 +3825,6 @@
                     if (searchInput && searchInput.value.trim()) {
                         searchInput.value = '';
                         searchInput.style.height = 'auto';
-                        const enterHintEl = document.getElementById('searchEnterHint');
-                        if (enterHintEl) enterHintEl.classList.remove('visible');
                         // Hide preview section
                         const previewSection = document.getElementById('previewSection');
                         if (previewSection) {
@@ -4369,11 +4424,11 @@
 
                 // Update color based on sharing status
                 if (isShared) {
-                    collaborateBtn.style.background = 'linear-gradient(135deg, #65a30d 0%, #84cc16 100%)';
-                    collaborateBtn.style.color = 'white';
+                    collaborateBtn.style.color = '#16a34a';
+                    collaborateBtn.style.opacity = '1';
                 } else {
-                    collaborateBtn.style.background = '';
                     collaborateBtn.style.color = '';
+                    collaborateBtn.style.opacity = '';
                 }
             }
 
@@ -4391,12 +4446,6 @@
             const searchInput = document.getElementById('searchInput');
             const autocomplete = document.getElementById('autocomplete');
 
-            const enterHint = document.getElementById('searchEnterHint');
-
-            enterHint.addEventListener('click', () => {
-                searchInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-            });
-
             // Auto-resize textarea
             searchInput.addEventListener('input', (e) => {
                 e.target.style.height = 'auto';
@@ -4404,17 +4453,10 @@
 
                 const text = e.target.value;
                 const hasText = text.trim().length > 0;
-                if (enterHint) {
-                    enterHint.classList.toggle('visible', hasText);
-                }
                 const cameraBtn = document.getElementById('cameraScanBtn');
                 const hasKey = !!getAnthropicKey();
                 if (cameraBtn) {
                     cameraBtn.classList.toggle('visible', !hasText && hasKey);
-                }
-                const iconRight = document.getElementById('searchIconRight');
-                if (iconRight) {
-                    iconRight.classList.toggle('hidden', hasText || hasKey);
                 }
                 const isBulkInput = detectBulkInput(text);
 
@@ -4489,15 +4531,24 @@
 
         function toggleFooter() {
             const footer = document.getElementById('stickyFooter');
+            const fab = document.getElementById('searchFab');
             if (footer) {
-                footer.classList.toggle('collapsed');
+                const isCollapsed = footer.classList.toggle('collapsed');
+                if (fab) {
+                    fab.style.display = isCollapsed ? 'flex' : 'none';
+                }
                 updateStickyFooterHeight();
+                if (!isCollapsed) {
+                    setTimeout(() => document.getElementById('searchInput')?.focus(), 50);
+                }
             }
         }
 
         function updateStickyFooterHeight() {
             const stickyFooter = document.querySelector('.sticky-footer');
-            if (stickyFooter) {
+            if (!stickyFooter || stickyFooter.classList.contains('collapsed')) {
+                document.documentElement.style.setProperty('--sticky-footer-height', '0px');
+            } else {
                 const height = stickyFooter.offsetHeight;
                 document.documentElement.style.setProperty('--sticky-footer-height', height + 'px');
             }
@@ -4734,7 +4785,7 @@
                 div.className = 'autocomplete-item';
                 div.dataset.index = index;
                 div.innerHTML = `
-                    <span>${match.item}</span>
+                    <span>${isPregnancyUnsafe(match.item) ? '<span class="pregnancy-warning" title="Kan være uegnet under graviditet">⚠️</span>' : ''}${match.item}</span>
                     <span class="autocomplete-category">${match.category}</span>
                 `;
                 div.addEventListener('click', (e) => {
@@ -5545,7 +5596,7 @@
                         <div class="item ${item.checked ? 'checked' : ''} ${isHighlighted ? 'highlight' : ''}" onclick="toggleItem(${item.id})">
                             <input type="checkbox" ${item.checked ? 'checked' : ''}>
                             <div style="flex: 1;">
-                                <div class="item-name">${item.name}</div>
+                                <div class="item-name">${isPregnancyUnsafe(item.name) ? '<span class="pregnancy-warning" title="Kan være uegnet under graviditet">⚠️</span>' : ''}${item.name}</div>
                                 ${noteHtml}
                             </div>
                             <button class="edit-note-btn" onclick="event.stopPropagation(); editNote(${item.id})" title="Rediger notat">✏️</button>
@@ -5592,7 +5643,7 @@
                         <div class="item ${item.checked ? 'checked' : ''} ${isHighlighted ? 'highlight' : ''}" onclick="toggleItem(${item.id})">
                             <input type="checkbox" ${item.checked ? 'checked' : ''}>
                             <div style="flex: 1;">
-                                <div class="item-name">${item.name}</div>
+                                <div class="item-name">${isPregnancyUnsafe(item.name) ? '<span class="pregnancy-warning" title="Kan være uegnet under graviditet">⚠️</span>' : ''}${item.name}</div>
                                 ${noteHtml}
                             </div>
                             <button class="edit-note-btn" onclick="event.stopPropagation(); editNote(${item.id})" title="Rediger notat">✏️</button>
@@ -5620,7 +5671,11 @@
                 `;
             }
 
-            container.innerHTML = collapseAllHtml + categoriesHtml + basisHtml;
+            const pregnancyBannerHtml = pregnancyMode ? `
+                <div style="display:flex; align-items:center; gap:8px; padding:10px 14px; background:rgba(217,119,6,0.07); border:1px solid rgba(217,119,6,0.2); border-radius:8px; margin-bottom:12px; font-size:13px; color:#92400e;">
+                    <span>⚠️</span><span>Varer markert med dette symbolet bør unngås under graviditet</span>
+                </div>` : '';
+            container.innerHTML = pregnancyBannerHtml + collapseAllHtml + categoriesHtml + basisHtml;
 
             // Update collapse all button state
             updateCollapseAllButton();
@@ -7532,25 +7587,16 @@
 
                     // Red when list is deactivated
                     if (!isActive) {
-                        collaborateBtn.style.background = 'rgba(255, 59, 48, 0.15)'; // Red tint
-                        collaborateBtn.style.borderColor = 'rgba(255, 59, 48, 0.3)';
-                        if (btnText) {
-                            btnText.innerHTML = `👥 <span style="color: #86868b; font-size: 13px; font-weight: 400;">(${otherParticipants})</span>`;
-                        }
+                        collaborateBtn.style.color = '#dc2626';
+                        collaborateBtn.style.opacity = '1';
                     }
                     // Green when list is actively shared (has participants beyond Listesjef)
                     else if (participants.length > 1) {
-                        collaborateBtn.style.background = 'rgba(52, 199, 89, 0.15)'; // Subtle green tint
-                        collaborateBtn.style.borderColor = 'rgba(52, 199, 89, 0.3)';
-                        if (btnText) {
-                            btnText.innerHTML = `👥 <span style="color: #86868b; font-size: 13px; font-weight: 400;">(${otherParticipants})</span>`;
-                        }
+                        collaborateBtn.style.color = '#16a34a';
+                        collaborateBtn.style.opacity = '1';
                     } else {
-                        collaborateBtn.style.background = ''; // Default like other buttons
-                        collaborateBtn.style.borderColor = '';
-                        if (btnText) {
-                            btnText.textContent = '👥';
-                        }
+                        collaborateBtn.style.color = '';
+                        collaborateBtn.style.opacity = '';
                     }
                 }
             } catch (error) {
@@ -7816,7 +7862,7 @@
 
         async function copyCollaborateLink() {
             const code = document.getElementById('shareCodeDisplay').value;
-            const link = `https://handlelitt.no/${code}`;
+            const link = `https://handlelitt.no/?join=${code}`;
             try {
                 await navigator.clipboard.writeText(link);
                 showToast(t('linkCopied'));
@@ -7932,7 +7978,7 @@
                 // Hent liste-info
                 const activeList = getActiveList();
                 const shareCode = document.getElementById('shareCodeDisplay').value;
-                const link = `https://handlelitt.no/${shareCode}`;
+                const link = `https://handlelitt.no/?join=${shareCode}`;
 
                 // Formater items sortert etter kategori
                 const itemsHtml = formatItemsForEmail(shoppingList);
@@ -8077,7 +8123,7 @@
 
         function generateQRCode(shareCode) {
             const qrcodeContainer = document.getElementById('qrcode');
-            const link = `https://handlelitt.no/${shareCode}`;
+            const link = `https://handlelitt.no/?join=${shareCode}`;
 
             // Clear previous QR code
             qrcodeContainer.innerHTML = '';
@@ -8488,7 +8534,8 @@
             document.getElementById('infoModal').classList.remove('active');
         }
 
-        function toggleBurgerMenu() {
+        function toggleBurgerMenu(event) {
+            if (event) event.stopPropagation();
             const menu = document.getElementById('burgerMenu');
             if (menu.style.display === 'none' || menu.style.display === '') {
                 menu.style.display = 'block';
@@ -9768,10 +9815,10 @@
 
         function updateCameraButtonVisibility() {
             const btn = document.getElementById('cameraScanBtn');
-            const iconRight = document.getElementById('searchIconRight');
             const hasKey = !!getAnthropicKey();
             if (btn) btn.classList.toggle('visible', hasKey);
-            if (iconRight) iconRight.classList.toggle('hidden', hasKey);
+            const container = document.querySelector('.search-container');
+            if (container) container.classList.toggle('has-camera', hasKey);
         }
 
         function initAnthropicKeyUI() {

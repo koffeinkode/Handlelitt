@@ -635,6 +635,7 @@
             <div class="header">
                 <button class="logout-btn" onclick="signOut()">Logg ut</button>
                 <button class="sync-btn" onclick="toggleLanguageFeature()" id="langToggleBtn" style="background: rgba(217, 119, 6, 0.1); color: var(--primary); border: 2px solid var(--primary);">🌐 Språkvalg: ❌</button>
+                <button class="sync-btn" onclick="togglePregnancyWarning()" id="pregnancyToggleBtn" style="background: rgba(217, 119, 6, 0.1); color: var(--primary); border: 2px solid var(--primary);">🤰 Graviditetsvarsel: ❌</button>
                 <button class="sync-btn" onclick="checkDuplicates()" style="background: rgba(132, 204, 22, 0.1); color: #65a30d; border: 2px solid #65a30d;">🔍 Duplikater</button>
                 <button class="sync-btn" onclick="exportDatabase()" id="exportBtn">📥 Eksporter DB</button>
                 <a href="/" class="back-btn">← Til app</a>
@@ -1049,6 +1050,7 @@
 
             // Update UI
             updateLanguageToggleButton();
+            updatePregnancyToggleButton();
 
             // Load categories first (needed for approvals)
             db.collection('globalCategories')
@@ -2088,6 +2090,20 @@
 
             if (toggleBtn) {
                 toggleBtn.textContent = `🌐 Språkvalg: ${enabled ? '✅' : '❌'}`;
+            }
+        }
+
+        function togglePregnancyWarning() {
+            const current = localStorage.getItem('hl_pregnancyMode') === 'true';
+            localStorage.setItem('hl_pregnancyMode', !current);
+            updatePregnancyToggleButton();
+        }
+
+        function updatePregnancyToggleButton() {
+            const enabled = localStorage.getItem('hl_pregnancyMode') === 'true';
+            const btn = document.getElementById('pregnancyToggleBtn');
+            if (btn) {
+                btn.textContent = `🤰 Graviditetsvarsel: ${enabled ? '✅' : '❌'}`;
             }
         }
 

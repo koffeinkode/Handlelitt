@@ -5,14 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Handle Litt - Admin</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
         :root {
-            --primary: #8b7355;
-            --primary-hover: #6f5d45;
-            --danger: #b85450;
-            --edit: #5a7d9a;
-            --edit-hover: #4a6d8a;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --edit: #3b82f6;
+            --edit-hover: #2563eb;
         }
 
         * {
@@ -21,589 +22,619 @@
             box-sizing: border-box;
         }
 
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
         body {
-            font-family: 'Bricolage Grotesque', -apple-system, sans-serif;
-            background:
-                radial-gradient(ellipse at 20% 30%, rgba(139, 115, 85, 0.06) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 70%, rgba(90, 125, 154, 0.05) 0%, transparent 50%),
-                linear-gradient(135deg, #fafaf9 0%, #f5f4f0 100%);
-            background-attachment: fixed;
-            min-height: 100vh;
-            padding: 20px;
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
             -webkit-font-smoothing: antialiased;
         }
 
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
+        /* Login */
+        .login-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: #f8fafc;
         }
 
-        .header {
-            background: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(30px) saturate(180%);
-            -webkit-backdrop-filter: blur(30px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: 12px;
-            padding: 24px;
+        .login-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 48px;
+            text-align: center;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+        }
+
+        .login-logo {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            color: #1e293b;
+            margin-bottom: 4px;
+        }
+
+        .login-logo span { color: #6366f1; }
+
+        .login-sub {
+            font-size: 13px;
+            color: #94a3b8;
             margin-bottom: 24px;
-            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.6);
         }
 
-        .header h1 {
-            font-size: 32px;
-            margin-bottom: 8px;
-            color: var(--primary);
-            font-weight: 600;
+        .login-card p {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .login-error {
+            margin-top: 12px;
+            color: var(--danger);
+            font-size: 13px;
+        }
+
+        .login-back {
+            display: block;
+            margin-top: 20px;
+            color: #94a3b8;
+            font-size: 13px;
+            text-decoration: none;
+        }
+
+        .login-back:hover { color: #64748b; }
+
+        /* Admin layout */
+        .admin-layout {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 208px;
+            background: #0f172a;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-brand {
+            padding: 20px;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .brand-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: white;
             letter-spacing: -0.5px;
         }
 
-        .header p {
-            color: #86868b;
-            font-size: 14px;
+        .brand-name span { color: #818cf8; }
+
+        .brand-sub {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 2px;
         }
 
-        .login-screen {
-            background: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(30px) saturate(180%);
-            -webkit-backdrop-filter: blur(30px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: 12px;
-            padding: 48px;
-            text-align: center;
-            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-            max-width: 500px;
-            margin: 100px auto;
+        .sidebar-nav {
+            flex: 1;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
         }
 
-        .login-screen h2 {
-            margin-bottom: 16px;
-            color: #1d1d1f;
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            color: #64748b;
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 500;
+            transition: all 0.15s;
+            cursor: pointer;
         }
 
-        .login-screen p {
-            color: #86868b;
-            margin-bottom: 32px;
-        }
+        .nav-item:hover { color: white; background: #1e293b; }
+        .nav-item.active { color: white; background: #1e293b; }
 
-        .btn {
-            background: var(--primary);
+        .nav-badge {
+            margin-left: auto;
+            background: #f59e0b;
             color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 1px 6px;
+            border-radius: 999px;
+        }
+
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid #1e293b;
+        }
+
+        .admin-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .admin-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #6366f1;
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .admin-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .admin-email {
+            font-size: 11px;
+            color: #64748b;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 130px;
+        }
+
+        /* Main content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .topbar {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .topbar-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-link {
+            font-size: 12px;
+            color: #94a3b8;
+            text-decoration: none;
+        }
+
+        .back-link:hover { color: #64748b; }
+
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .stat-value.amber { color: #f59e0b; }
+        .stat-value.dark { color: #1e293b; }
+        .stat-value.indigo { color: #6366f1; }
+
+        /* Cards */
+        .card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .card-title {
             font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 16px;
+        }
+
+        .card-divider {
+            height: 1px;
+            background: #f1f5f9;
+            margin: 12px 0;
+        }
+
+        /* Feature toggles */
+        .feature-toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .feature-toggle-label {
+            font-size: 13.5px;
+            color: #374151;
+            margin-bottom: 2px;
+        }
+
+        .feature-toggle-desc {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .toggle-state-btn {
+            font-size: 12px;
+            font-weight: 500;
+            padding: 6px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
+            color: #475569;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: all 0.15s;
+            font-family: inherit;
+        }
+
+        .toggle-state-btn:hover { background: #f1f5f9; }
+
+        /* Buttons */
+        .btn {
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
             font-weight: 500;
             cursor: pointer;
             transition: all 0.15s;
             font-family: inherit;
         }
 
-        .btn:hover {
-            background: var(--primary-hover);
+        .btn-indigo {
+            background: #6366f1;
+            color: white;
         }
+
+        .btn-indigo:hover { background: #4f46e5; }
 
         .btn-secondary {
-            background: #86868b;
-            color: white;
-            border: none;
-            padding: 12px 24px;
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover { background: #e2e8f0; }
+
+        .btn-danger {
+            background: #fef2f2;
+            color: #ef4444;
+            border: 1px solid #fecaca;
+        }
+
+        .btn-danger:hover { background: #fee2e2; }
+
+        .btn-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Form */
+        .add-item-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        #searchItems {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #e2e8f0;
             border-radius: 8px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
+            font-size: 13.5px;
             font-family: inherit;
+            color: #1e293b;
+            background: white;
+            outline: none;
+            transition: border-color 0.15s;
         }
 
-        .btn-secondary:hover {
-            background: #6e6e73;
-            transform: translateY(-1px);
+        .form-group input:focus,
+        .form-group select:focus,
+        #searchItems:focus {
+            border-color: #6366f1;
         }
 
+        /* Login screen */
+        .login-screen h2 { display: none; }
+
+
+        /* Modal */
         .modal {
             display: none;
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
             z-index: 10000;
             align-items: center;
             justify-content: center;
         }
 
-        .modal.active {
-            display: flex;
-        }
+        .modal.active { display: flex; }
 
         .modal-content {
             background: white;
-            border-radius: 16px;
-            padding: 32px;
+            border-radius: 12px;
+            padding: 28px;
             max-width: 600px;
             width: 90%;
             max-height: 80vh;
             overflow-y: auto;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 8px 40px rgba(0,0,0,0.15);
+            border: 1px solid #e2e8f0;
         }
 
         .modal-content h2 {
             margin-top: 0;
             margin-bottom: 16px;
-            color: #1d1d1f;
+            font-size: 16px;
+            color: #1e293b;
         }
 
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 16px;
-            margin-bottom: 24px;
-        }
-
-        .stat-card {
-            background: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(30px) saturate(180%);
-            -webkit-backdrop-filter: blur(30px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-        }
-
-        .stat-card h3 {
-            font-size: 14px;
-            color: #86868b;
-            margin-bottom: 8px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .stat-card .number {
-            font-size: 28px;
-            font-weight: 600;
-            color: var(--primary);
-        }
-
-        .section {
-            background: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(30px) saturate(180%);
-            -webkit-backdrop-filter: blur(30px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: 12px;
-            padding: 24px;
-            margin-bottom: 24px;
-            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-        }
-
-        .section h2 {
-            font-size: 18px;
-            margin-bottom: 16px;
-            color: #1d1d1f;
-            font-weight: 600;
-        }
-
+        /* Approval cards (JS-generated) */
         .approval-card {
-            background: #f5f5f7;
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 16px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 12px;
         }
 
-        .approval-info {
-            flex: 1;
-        }
+        .approval-info { flex: 1; }
 
         .approval-info .type-badge {
             display: inline-block;
-            padding: 4px 12px;
-            border-radius: 12px;
+            padding: 2px 8px;
+            border-radius: 999px;
             font-size: 11px;
-            font-weight: 700;
+            font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 8px;
+            letter-spacing: 0.3px;
+            margin-bottom: 6px;
         }
 
-        .type-badge.item {
-            background: #e8ebe8;
-            color: #5a7d9a;
-        }
+        .type-badge.item { background: #dbeafe; color: #1d4ed8; }
+        .type-badge.category { background: #fef3c7; color: #92400e; }
 
-        .type-badge.category {
-            background: #f0ebe8;
-            color: #8b7355;
-        }
+        .approval-info h3 { font-size: 15px; color: #1e293b; margin-bottom: 2px; }
+        .approval-info p { font-size: 12px; color: #94a3b8; }
 
-        .approval-info h3 {
-            font-size: 18px;
-            margin-bottom: 4px;
-            color: #1d1d1f;
-        }
-
-        .approval-info p {
-            font-size: 13px;
-            color: #86868b;
-            margin-bottom: 0;
-        }
-
-        .approval-actions {
-            display: flex;
-            gap: 8px;
-            width: 100%;
-        }
+        .approval-actions { display: flex; gap: 8px; width: 100%; }
 
         .btn-approve, .btn-reject {
             flex: 1;
             border: none;
-            padding: 12px 20px;
+            padding: 9px 16px;
             border-radius: 8px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .btn-approve {
-            background: #34c759;
-            color: white;
-        }
-
-        .btn-approve:hover {
-            background: #2db34a;
-        }
-
-        .btn-reject {
-            background: #ff3b30;
-            color: white;
-        }
-
-        .btn-reject:hover {
-            background: #e6352a;
-        }
-
-        .approval-field {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .approval-label {
             font-size: 13px;
             font-weight: 600;
-            color: #1d1d1f;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: inherit;
         }
+
+        .btn-approve { background: #dcfce7; color: #15803d; }
+        .btn-approve:hover { background: #bbf7d0; }
+        .btn-reject { background: #fef2f2; color: #dc2626; }
+        .btn-reject:hover { background: #fee2e2; }
+
+        .approval-field { display: flex; flex-direction: column; gap: 4px; }
+        .approval-label { font-size: 12px; font-weight: 600; color: #374151; }
 
         .approval-input, .approval-select {
             width: 100%;
-            padding: 10px 12px;
-            border: 1px solid rgba(0,0,0,0.1);
+            padding: 8px 10px;
+            border: 1px solid #e2e8f0;
             border-radius: 8px;
-            font-size: 14px;
+            font-size: 13px;
             font-family: inherit;
             background: white;
-            transition: border-color 0.2s;
-        }
-
-        .approval-input:focus, .approval-select:focus {
             outline: none;
-            border-color: var(--primary);
+            transition: border-color 0.15s;
         }
 
-        .empty-state {
-            text-align: center;
-            padding: 48px 24px;
-            color: #86868b;
-        }
+        .approval-input:focus, .approval-select:focus { border-color: #6366f1; }
 
-        .empty-state .emoji {
-            font-size: 48px;
-            margin-bottom: 16px;
-        }
+        /* Empty state */
+        .empty-state { text-align: center; padding: 48px 24px; color: #94a3b8; }
+        .empty-state .emoji { font-size: 40px; margin-bottom: 12px; }
 
+        /* Tabs */
         .tabs {
             display: flex;
-            gap: 8px;
-            margin-bottom: 24px;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            gap: 4px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
         }
 
         .tab {
             background: none;
             border: none;
-            padding: 10px 20px;
-            font-size: 14px;
+            padding: 8px 16px;
+            font-size: 13.5px;
             font-weight: 500;
-            color: #86868b;
+            color: #94a3b8;
             cursor: pointer;
             border-bottom: 2px solid transparent;
             transition: all 0.15s;
+            font-family: inherit;
         }
 
-        .tab.active {
-            color: var(--primary);
-            border-bottom-color: var(--primary);
-        }
+        .tab.active { color: #6366f1; border-bottom-color: #6366f1; }
 
-        .item-list {
-            display: grid;
-            gap: 8px;
-        }
+        /* Item list (JS-generated) */
+        .item-list { display: grid; gap: 6px; }
 
         .item-row {
-            background: #f5f5f7;
+            background: #f8fafc;
+            border: 1px solid #f1f5f9;
             border-radius: 8px;
-            padding: 12px 16px;
+            padding: 10px 14px;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
 
-        .item-row .name {
-            font-weight: 600;
-            color: #1d1d1f;
-        }
+        .item-row .name { font-weight: 600; font-size: 13.5px; color: #1e293b; }
+        .item-row .category { font-size: 12px; color: #94a3b8; margin-left: 10px; }
+        .item-count { font-size: 12px; color: #94a3b8; margin-left: 10px; }
 
-        .item-row .category {
-            font-size: 13px;
-            color: #86868b;
-            margin-left: 12px;
-        }
+        .category-row { cursor: pointer; transition: all 0.15s; }
+        .category-row:hover { background: #f1f5f9; transform: translateX(2px); }
 
-        .item-count {
-            font-size: 12px;
-            color: #86868b;
-            margin-left: 12px;
-            font-weight: 400;
-        }
-
-        .category-row {
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .category-row:hover {
-            background: #e8e8ed;
-            transform: translateX(4px);
-        }
-
-        .breadcrumb {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 12px 0;
-            margin-bottom: 16px;
-            font-size: 14px;
-            color: #86868b;
-        }
-
-        .breadcrumb-link {
-            color: var(--primary);
-            cursor: pointer;
-            text-decoration: none;
-            font-weight: 600;
-        }
-
-        .breadcrumb-link:hover {
-            text-decoration: underline;
-        }
-
-        .breadcrumb-current {
-            color: #1d1d1f;
-            font-weight: 600;
-        }
+        /* Breadcrumb */
+        .breadcrumb { display: flex; align-items: center; gap: 8px; padding: 8px 0; margin-bottom: 12px; font-size: 13px; color: #94a3b8; }
+        .breadcrumb-link { color: #6366f1; cursor: pointer; font-weight: 600; }
+        .breadcrumb-link:hover { text-decoration: underline; }
+        .breadcrumb-current { color: #1e293b; font-weight: 600; }
 
         .back-button {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            background: rgba(0, 0, 0, 0.05);
+            background: #f1f5f9;
             border: none;
-            padding: 8px 16px;
+            padding: 7px 14px;
             border-radius: 8px;
-            font-size: 14px;
-            font-weight: 600;
-            color: #1d1d1f;
+            font-size: 13px;
+            font-weight: 500;
+            color: #475569;
             cursor: pointer;
-            margin-bottom: 16px;
-            transition: all 0.2s;
+            margin-bottom: 14px;
+            transition: all 0.15s;
+            font-family: inherit;
         }
 
-        .back-button:hover {
-            background: rgba(0, 0, 0, 0.1);
-        }
+        .back-button:hover { background: #e2e8f0; }
 
-        .item-row .actions {
-            display: flex;
-            gap: 8px;
-        }
+        .item-row .actions { display: flex; gap: 4px; }
 
         .btn-small {
             background: none;
             border: none;
-            padding: 6px;
-            font-size: 18px;
+            padding: 5px;
+            font-size: 16px;
             cursor: pointer;
             transition: all 0.15s;
             color: var(--edit);
             line-height: 1;
         }
 
-        .btn-small:hover {
-            color: var(--edit-hover);
-            transform: scale(1.1);
-        }
+        .btn-small:hover { color: var(--edit-hover); transform: scale(1.1); }
+        .btn-delete { color: var(--danger); }
+        .btn-delete:hover { color: var(--danger-hover); }
 
-        .btn-delete {
-            color: var(--danger);
-        }
-
-        .btn-delete:hover {
-            color: #a04440;
-            transform: scale(1.1);
-        }
-
+        /* Loading screen */
         .loading {
-            text-align: center;
-            padding: 48px;
-            color: #86868b;
-        }
-
-        .logout-btn {
-            background: rgba(217, 119, 6, 0.1);
-            color: var(--primary);
-            border: 2px solid var(--primary);
-            padding: 10px 20px;
-            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: #f8fafc;
+            color: #94a3b8;
             font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-            float: right;
-            margin-left: 16px;
         }
 
-        .logout-btn:hover {
-            background: var(--primary);
-            color: white;
-        }
-
-        .back-btn {
-            background: rgba(217, 119, 6, 0.1);
-            color: var(--primary);
-            border: 2px solid var(--primary);
-            padding: 10px 20px;
+        /* Search */
+        #searchItems {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #e2e8f0;
             border-radius: 8px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-            float: right;
-            text-decoration: none;
-            display: inline-block;
-            margin-left: 16px;
+            font-size: 13.5px;
+            font-family: inherit;
+            color: #1e293b;
+            outline: none;
+            margin-bottom: 16px;
+            transition: border-color 0.15s;
         }
 
-        .back-btn:hover {
-            background: var(--primary);
-            color: white;
-        }
-
-        .sync-btn {
-            background: rgba(132, 204, 22, 0.1);
-            color: #65a30d;
-            border: 2px solid #65a30d;
-            padding: 10px 20px;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-            float: right;
-            margin-left: 16px;
-        }
-
-        .sync-btn:hover {
-            background: #65a30d;
-            color: white;
-        }
-
-        .sync-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        /* Mobile styles */
-        @media (max-width: 768px) {
-            .container {
-                padding: 16px;
-            }
-
-            .header h1 {
-                font-size: 32px;
-            }
-
-            .item-row {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 12px;
-                padding: 16px;
-            }
-
-            .item-row > div:first-child {
-                width: 100%;
-            }
-
-            .item-row .name {
-                display: block;
-                margin-bottom: 4px;
-            }
-
-            .item-row .category {
-                display: block;
-                margin-left: 0;
-            }
-
-            .item-row .actions {
-                width: 100%;
-                flex-wrap: wrap;
-            }
-
-            .btn-small {
-                flex: 1;
-                min-width: calc(50% - 4px);
-            }
-
-            .stats {
-                grid-template-columns: 1fr;
-            }
-
-            .header {
-                text-align: center;
-                padding-bottom: 20px;
-                position: relative;
-            }
-
-            .back-btn, .logout-btn, .sync-btn {
-                float: none;
-                display: block;
-                width: 100%;
-                padding: 12px 20px;
-                font-size: 14px;
-                margin: 8px 0;
-                position: relative;
-                transform: none;
-                left: auto;
-            }
-
-            .modal-content {
-                margin: 20px;
-                max-width: calc(100% - 40px) !important;
-            }
-        }
+        #searchItems:focus { border-color: #6366f1; }
     </style>
 
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
@@ -612,12 +643,15 @@
     <script src="firebase-config.js"></script>
 </head>
 <body>
-    <div class="container">
-        <div id="loginScreen" class="login-screen">
-            <h2>Handle Litt Admin</h2>
+
+    <!-- Login screen -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-card">
+            <div class="login-logo">handle<span>litt</span></div>
+            <div class="login-sub">Admin panel</div>
             <p>Logg inn med Google for å administrere varer og kategorier</p>
-            <button class="btn" onclick="signInWithGoogle()" style="display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 auto;">
-                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <button class="btn btn-indigo" onclick="signInWithGoogle()" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto;padding:10px 20px;">
+                <svg width="16" height="16" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M17.64 9.20454C17.64 8.56636 17.5827 7.95272 17.4764 7.36363H9V10.845H13.8436C13.635 11.97 13.0009 12.9231 12.0477 13.5613V15.8195H14.9564C16.6582 14.2527 17.64 11.9454 17.64 9.20454Z" fill="#4285F4"/>
                     <path d="M9 18C11.43 18 13.4673 17.1941 14.9564 15.8195L12.0477 13.5613C11.2418 14.1013 10.2109 14.4204 9 14.4204C6.65591 14.4204 4.67182 12.8372 3.96409 10.71H0.957275V13.0418C2.43818 15.9831 5.48182 18 9 18Z" fill="#34A853"/>
                     <path d="M3.96409 10.71C3.78409 10.17 3.68182 9.59318 3.68182 9C3.68182 8.40682 3.78409 7.83 3.96409 7.29V4.95818H0.957275C0.347727 6.17318 0 7.54773 0 9C0 10.4523 0.347727 11.8268 0.957275 13.0418L3.96409 10.71Z" fill="#FBBC05"/>
@@ -625,171 +659,228 @@
                 </svg>
                 Logg inn med Google
             </button>
-            <div id="loginError" style="margin-top: 16px; color: var(--danger); font-size: 14px; display: none;"></div>
-            <div style="margin-top: 20px;">
-                <a href="index.html" style="color: var(--primary); text-decoration: none; font-size: 15px; font-weight: 500;">← Tilbake til Handle Litt</a>
-            </div>
-        </div>
-
-        <div id="adminPanel" style="display: none;">
-            <div class="header">
-                <button class="logout-btn" onclick="signOut()">Logg ut</button>
-                <button class="sync-btn" onclick="toggleLanguageFeature()" id="langToggleBtn" style="background: rgba(217, 119, 6, 0.1); color: var(--primary); border: 2px solid var(--primary);">🌐 Språkvalg: ❌</button>
-                <button class="sync-btn" onclick="togglePregnancyWarning()" id="pregnancyToggleBtn" style="background: rgba(217, 119, 6, 0.1); color: var(--primary); border: 2px solid var(--primary);">🤰 Graviditetsvarsel: ❌</button>
-                <button class="sync-btn" onclick="checkDuplicates()" style="background: rgba(132, 204, 22, 0.1); color: #65a30d; border: 2px solid #65a30d;">🔍 Duplikater</button>
-                <button class="sync-btn" onclick="exportDatabase()" id="exportBtn">📥 Eksporter DB</button>
-                <a href="/" class="back-btn">← Til app</a>
-                <h1>Dashboard</h1>
-                <p id="userEmail"></p>
-            </div>
-
-            <div class="stats">
-                <div class="stat-card">
-                    <h3>Ventende godkjenninger</h3>
-                    <div class="number" id="pendingCount">0</div>
-                </div>
-                <div class="stat-card">
-                    <h3>Godkjente varer</h3>
-                    <div class="number" id="itemsCount">0</div>
-                </div>
-                <div class="stat-card">
-                    <h3>Kategorier</h3>
-                    <div class="number" id="categoriesCount">0</div>
-                </div>
-            </div>
-
-            <!-- Duplicates Modal -->
-            <div id="duplicatesModal" class="modal">
-                <div class="modal-content" style="max-width: 700px;">
-                    <h2>🔍 Duplikatsjekk</h2>
-                    <div id="duplicatesReport" style="max-height: 400px; overflow-y: auto; background: #f5f5f7; padding: 16px; border-radius: 8px; margin: 16px 0; font-family: monospace; white-space: pre-wrap; font-size: 13px; line-height: 1.6;"></div>
-                    <div style="display: flex; gap: 12px; margin-top: 20px;">
-                        <button class="btn" id="deleteDuplicatesBtn" style="flex: 1; background: var(--danger); display: none;">Slett duplikater</button>
-                        <button class="btn-secondary" id="closeDuplicatesBtn" style="flex: 1;">Lukk</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Edit Item Modal -->
-            <div id="editItemModal" class="modal">
-                <div class="modal-content" style="max-width: 500px;">
-                    <h2>Rediger vare</h2>
-                    <div style="margin: 20px 0;">
-                        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Norsk navn:</label>
-                        <input type="text" id="editItemNameNo" style="width: 100%; padding: 12px; border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; font-size: 15px; margin-bottom: 16px;">
-
-                        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Engelsk navn:</label>
-                        <input type="text" id="editItemNameEn" style="width: 100%; padding: 12px; border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; font-size: 15px; margin-bottom: 16px;">
-
-                        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Kategori:</label>
-                        <select id="editItemCategory" style="width: 100%; padding: 12px; border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; font-size: 15px;">
-                        </select>
-                    </div>
-                    <div style="display: flex; gap: 12px; margin-top: 20px;">
-                        <button class="btn" id="saveItemBtn" style="flex: 1;">💾 Lagre</button>
-                        <button class="btn-secondary" id="cancelItemBtn" style="flex: 1;">Avbryt</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Edit Category Modal -->
-            <div id="editCategoryModal" class="modal">
-                <div class="modal-content" style="max-width: 500px;">
-                    <h2>Rediger kategori</h2>
-                    <div style="margin: 20px 0;">
-                        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Kategorinavn:</label>
-                        <input type="text" id="editCategoryName" style="width: 100%; padding: 12px; border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; font-size: 15px; margin-bottom: 16px;">
-
-                        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Emoji:</label>
-                        <input type="text" id="editCategoryEmoji" style="width: 100%; padding: 12px; border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; font-size: 15px;">
-                    </div>
-                    <div style="display: flex; gap: 12px; margin-top: 20px;">
-                        <button class="btn" id="saveCategoryBtn" style="flex: 1;">💾 Lagre</button>
-                        <button class="btn-secondary" id="cancelCategoryBtn" style="flex: 1;">Avbryt</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="section">
-                <h2>Aktive lister</h2>
-                <div style="margin-bottom: 16px; text-align: center;">
-                    <button class="btn" onclick="deleteAllLists()" style="background: var(--danger);">Slett alle lister</button>
-                </div>
-                <div id="sharedListsContainer"></div>
-            </div>
-
-            <div class="section" id="pendingSection">
-                <h2>Ventende godkjenninger</h2>
-                <div id="pendingList"></div>
-            </div>
-
-            <div class="section">
-                <h2>➕ Legg til ny vare</h2>
-                <div style="background: rgba(132, 204, 22, 0.05); padding: 20px; border-radius: 12px; border: 2px solid rgba(132, 204, 22, 0.2);">
-                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px;">
-                        <div>
-                            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #1d1d1f;">Varenavn (norsk):</label>
-                            <input type="text" id="newItemName" placeholder="f.eks. potetgull" style="width: 100%; padding: 12px; border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; font-size: 15px;" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('newItemNameEn').focus();}">
-                        </div>
-                        <div>
-                            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #1d1d1f;">Varenavn (engelsk):</label>
-                            <input type="text" id="newItemNameEn" placeholder="e.g. potato chips" style="width: 100%; padding: 12px; border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; font-size: 15px;" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('newItemCategory').focus();}">
-                        </div>
-                        <div>
-                            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #1d1d1f;">Kategori:</label>
-                            <select id="newItemCategory" style="width: 100%; padding: 12px; border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; font-size: 15px; background: white;" onkeydown="if(event.key==='Enter'){event.preventDefault();addNewItem();}">
-                                <option value="">Velg kategori...</option>
-                                <option value="Laktosefri/Glutenfri">Laktosefri/Glutenfri</option>
-                                <option value="Frukt & Grønt">Frukt & Grønt</option>
-                                <option value="Kjøtt & Fisk">Kjøtt & Fisk</option>
-                                <option value="Pålegg">Pålegg</option>
-                                <option value="Meieri & Kjøl">Meieri & Kjøl</option>
-                                <option value="Brød & Bakervarer">Brød & Bakervarer</option>
-                                <option value="Tørrvarelager & Hermetikk">Tørrvarelager & Hermetikk</option>
-                                <option value="Fryste varer">Fryste varer</option>
-                                <option value="Urter & Krydder">Urter & Krydder</option>
-                                <option value="Drikke">Drikke</option>
-                                <option value="Godteri & Snacks">Godteri & Snacks</option>
-                                <option value="Husholdning & Rengjøring">Husholdning & Rengjøring</option>
-                                <option value="Vinmonopolet">Vinmonopolet</option>
-                                <option value="Kontorartikler">Kontorartikler</option>
-                                <option value="Elektronikk">Elektronikk</option>
-                                <option value="Apotek">Apotek</option>
-                                <option value="Baby">Baby</option>
-                                <option value="Diverse">Diverse</option>
-                                <option value="Møbelbutikk">Møbelbutikk</option>
-                                <option value="Skredder">Skredder</option>
-                                <option value="Bensinstasjon">Bensinstasjon</option>
-                            </select>
-                        </div>
-                    </div>
-                    <button class="btn" onclick="addNewItem()" id="addItemBtn" style="width: 100%;">➕ Legg til vare</button>
-                </div>
-            </div>
-
-            <div class="section">
-                <div class="tabs">
-                    <button class="tab active" onclick="switchTab('items')">Varer</button>
-                    <button class="tab" onclick="switchTab('categories')">Kategorier</button>
-                </div>
-
-                <div id="itemsTab">
-                    <div style="margin-bottom: 16px;">
-                        <input type="text" id="searchItems" placeholder="Søk etter varer..." style="width: 100%; padding: 12px; border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; font-size: 15px;">
-                    </div>
-                    <div id="itemsList" class="item-list"></div>
-                </div>
-
-                <div id="categoriesTab" style="display: none;">
-                    <div id="categoriesList" class="item-list"></div>
-                </div>
-            </div>
-        </div>
-
-        <div id="loadingScreen" class="loading">
-            <p>Laster...</p>
+            <div id="loginError" class="login-error" style="display:none;"></div>
+            <a href="index.html" class="login-back">← Tilbake til Handle Litt</a>
         </div>
     </div>
+
+    <!-- Loading -->
+    <div id="loadingScreen" class="loading" style="display:none;">Laster...</div>
+
+    <!-- Admin panel -->
+    <div id="adminPanel" style="display:none;">
+        <div class="admin-layout">
+
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-brand">
+                    <div class="brand-name">handle<span>litt</span></div>
+                    <div class="brand-sub">Admin panel</div>
+                </div>
+                <nav class="sidebar-nav">
+                    <a href="#section-stats" class="nav-item active">
+                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                        Oversikt
+                    </a>
+                    <a href="#section-pending" class="nav-item">
+                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        Godkjenninger
+                        <span class="nav-badge" id="navPendingCount" style="display:none;">0</span>
+                    </a>
+                    <a href="#section-items" class="nav-item">
+                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                        Vareliste
+                    </a>
+                    <a href="#section-lists" class="nav-item">
+                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        Aktive lister
+                    </a>
+                </nav>
+                <div class="sidebar-footer">
+                    <div class="admin-user">
+                        <div class="admin-avatar">A</div>
+                        <div>
+                            <div class="admin-name">Admin</div>
+                            <div class="admin-email" id="userEmail"></div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main content -->
+            <main class="main-content">
+                <div class="topbar">
+                    <h1 class="topbar-title">Dashboard</h1>
+                    <div class="topbar-actions">
+                        <button class="btn btn-indigo" onclick="signOut()" style="font-size:12px;padding:6px 12px;">Logg ut</button>
+                        <a href="/" class="back-link">← Til app</a>
+                    </div>
+                </div>
+
+                <div class="content-area">
+
+                    <!-- Stats -->
+                    <div class="stats-grid" id="section-stats">
+                        <div class="stat-card">
+                            <p class="stat-label">Ventende godkjenninger</p>
+                            <p class="stat-value amber" id="pendingCount">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <p class="stat-label">Godkjente varer</p>
+                            <p class="stat-value dark" id="itemsCount">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <p class="stat-label">Kategorier</p>
+                            <p class="stat-value indigo" id="categoriesCount">0</p>
+                        </div>
+                    </div>
+
+                    <!-- Feature toggles -->
+                    <div class="card">
+                        <h2 class="card-title">Funksjoner</h2>
+                        <div class="feature-toggle-row">
+                            <div>
+                                <p class="feature-toggle-label">🌐 Språkvalg (norsk/engelsk)</p>
+                                <p class="feature-toggle-desc">Viser språkknapper i burgermeny</p>
+                            </div>
+                            <button id="langToggleBtn" onclick="toggleLanguageFeature()" class="toggle-state-btn">🌐 Språkvalg: ❌</button>
+                        </div>
+                        <div class="card-divider"></div>
+                        <div class="feature-toggle-row">
+                            <div>
+                                <p class="feature-toggle-label">🤰 Graviditetsvarsel</p>
+                                <p class="feature-toggle-desc">⚠️ på varer som bør unngås</p>
+                            </div>
+                            <button id="pregnancyToggleBtn" onclick="togglePregnancyWarning()" class="toggle-state-btn">🤰 Graviditetsvarsel: ❌</button>
+                        </div>
+                    </div>
+
+                    <!-- Database tools -->
+                    <div class="card">
+                        <h2 class="card-title">Database</h2>
+                        <div class="btn-row">
+                            <button class="btn btn-secondary" onclick="checkDuplicates()">🔍 Sjekk duplikater</button>
+                            <button class="btn btn-secondary" onclick="exportDatabase()" id="exportBtn">📥 Eksporter DB</button>
+                            <button class="btn btn-danger" onclick="deleteAllLists()">Slett alle lister</button>
+                        </div>
+                    </div>
+
+                    <!-- Active lists -->
+                    <div class="card" id="section-lists">
+                        <h2 class="card-title">Aktive lister</h2>
+                        <div id="sharedListsContainer"></div>
+                    </div>
+
+                    <!-- Pending approvals -->
+                    <div class="card" id="pendingSection">
+                        <h2 class="card-title">Ventende godkjenninger</h2>
+                        <div id="pendingList"></div>
+                    </div>
+
+                    <!-- Add new item -->
+                    <div class="card">
+                        <h2 class="card-title">➕ Legg til ny vare</h2>
+                        <div class="add-item-grid">
+                            <div class="form-group">
+                                <label>Varenavn (norsk):</label>
+                                <input type="text" id="newItemName" placeholder="f.eks. potetgull" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('newItemNameEn').focus();}">
+                            </div>
+                            <div class="form-group">
+                                <label>Varenavn (engelsk):</label>
+                                <input type="text" id="newItemNameEn" placeholder="e.g. potato chips" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('newItemCategory').focus();}">
+                            </div>
+                            <div class="form-group">
+                                <label>Kategori:</label>
+                                <select id="newItemCategory" onkeydown="if(event.key==='Enter'){event.preventDefault();addNewItem();}">
+                                    <option value="">Velg kategori...</option>
+                                    <option value="Laktosefri/Glutenfri">Laktosefri/Glutenfri</option>
+                                    <option value="Frukt & Grønt">Frukt & Grønt</option>
+                                    <option value="Kjøtt & Fisk">Kjøtt & Fisk</option>
+                                    <option value="Pålegg">Pålegg</option>
+                                    <option value="Meieri & Kjøl">Meieri & Kjøl</option>
+                                    <option value="Brød & Bakervarer">Brød & Bakervarer</option>
+                                    <option value="Tørrvarelager & Hermetikk">Tørrvarelager & Hermetikk</option>
+                                    <option value="Fryste varer">Fryste varer</option>
+                                    <option value="Urter & Krydder">Urter & Krydder</option>
+                                    <option value="Drikke">Drikke</option>
+                                    <option value="Godteri & Snacks">Godteri & Snacks</option>
+                                    <option value="Husholdning & Rengjøring">Husholdning & Rengjøring</option>
+                                    <option value="Vinmonopolet">Vinmonopolet</option>
+                                    <option value="Kontorartikler">Kontorartikler</option>
+                                    <option value="Elektronikk">Elektronikk</option>
+                                    <option value="Apotek">Apotek</option>
+                                    <option value="Baby">Baby</option>
+                                    <option value="Diverse">Diverse</option>
+                                    <option value="Møbelbutikk">Møbelbutikk</option>
+                                    <option value="Skredder">Skredder</option>
+                                    <option value="Bensinstasjon">Bensinstasjon</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="btn btn-indigo" onclick="addNewItem()" id="addItemBtn" style="width:100%;margin-top:12px;">➕ Legg til vare</button>
+                    </div>
+
+                    <!-- Items / Categories -->
+                    <div class="card" id="section-items">
+                        <div class="tabs">
+                            <button class="tab active" onclick="switchTab('items')">Varer</button>
+                            <button class="tab" onclick="switchTab('categories')">Kategorier</button>
+                        </div>
+                        <div id="itemsTab">
+                            <input type="text" id="searchItems" placeholder="Søk etter varer...">
+                            <div id="itemsList" class="item-list"></div>
+                        </div>
+                        <div id="categoriesTab" style="display:none;">
+                            <div id="categoriesList" class="item-list"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+
+        <!-- Modals (outside layout for proper overlay) -->
+        <div id="duplicatesModal" class="modal">
+            <div class="modal-content" style="max-width:700px;">
+                <h2>🔍 Duplikatsjekk</h2>
+                <div id="duplicatesReport" style="max-height:400px;overflow-y:auto;background:#f8fafc;padding:16px;border-radius:8px;margin:16px 0;font-family:monospace;white-space:pre-wrap;font-size:13px;line-height:1.6;border:1px solid #e2e8f0;"></div>
+                <div style="display:flex;gap:10px;margin-top:16px;">
+                    <button class="btn btn-danger" id="deleteDuplicatesBtn" style="flex:1;display:none;">Slett duplikater</button>
+                    <button class="btn btn-secondary" id="closeDuplicatesBtn" style="flex:1;">Lukk</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="editItemModal" class="modal">
+            <div class="modal-content" style="max-width:500px;">
+                <h2>Rediger vare</h2>
+                <div style="margin:16px 0;display:flex;flex-direction:column;gap:12px;">
+                    <div class="form-group"><label>Norsk navn:</label><input type="text" id="editItemNameNo"></div>
+                    <div class="form-group"><label>Engelsk navn:</label><input type="text" id="editItemNameEn"></div>
+                    <div class="form-group"><label>Kategori:</label><select id="editItemCategory"></select></div>
+                </div>
+                <div style="display:flex;gap:10px;margin-top:16px;">
+                    <button class="btn btn-indigo" id="saveItemBtn" style="flex:1;">💾 Lagre</button>
+                    <button class="btn btn-secondary" id="cancelItemBtn" style="flex:1;">Avbryt</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="editCategoryModal" class="modal">
+            <div class="modal-content" style="max-width:500px;">
+                <h2>Rediger kategori</h2>
+                <div style="margin:16px 0;display:flex;flex-direction:column;gap:12px;">
+                    <div class="form-group"><label>Kategorinavn:</label><input type="text" id="editCategoryName"></div>
+                    <div class="form-group"><label>Emoji:</label><input type="text" id="editCategoryEmoji"></div>
+                </div>
+                <div style="display:flex;gap:10px;margin-top:16px;">
+                    <button class="btn btn-indigo" id="saveCategoryBtn" style="flex:1;">💾 Lagre</button>
+                    <button class="btn btn-secondary" id="cancelCategoryBtn" style="flex:1;">Avbryt</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
 
     <script>
         firebase.initializeApp(firebaseConfig);
@@ -1078,6 +1169,8 @@
                 .onSnapshot(snapshot => {
                     console.log(`✅ Loaded ${snapshot.size} pending approvals`);
                     document.getElementById('pendingCount').textContent = snapshot.size;
+                    const navBadge = document.getElementById('navPendingCount');
+                    if (navBadge) { navBadge.textContent = snapshot.size; navBadge.style.display = snapshot.size > 0 ? 'inline-flex' : 'none'; }
                     pendingApprovalsDocs = snapshot.docs;
                     renderPendingApprovals(pendingApprovalsDocs);
                 }, error => {

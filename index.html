@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
     <!-- Theme color -->
-    <meta name="theme-color" content="#fefcf5">
+    <meta name="theme-color" content="#f5f5f4">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap');
 
@@ -38,12 +38,7 @@
 
         body {
             font-family: 'Bricolage Grotesque', -apple-system, sans-serif;
-            background:
-                radial-gradient(ellipse at 20% 30%, rgba(217, 119, 6, 0.12) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 70%, rgba(132, 204, 22, 0.10) 0%, transparent 50%),
-                radial-gradient(ellipse at 50% 90%, rgba(251, 191, 36, 0.08) 0%, transparent 60%),
-                linear-gradient(135deg, #fefcf5 0%, #f5f3e8 100%);
-            background-attachment: fixed;
+            background: #f5f5f4;
             min-height: 100vh;
             padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(180px, calc(180px + env(safe-area-inset-bottom))) max(20px, env(safe-area-inset-left));
             color: #1d1d1f;
@@ -189,16 +184,16 @@
         }
 
         .tab-btn {
-            padding: 6px 48px 6px 10px;
-            border: 1px solid rgba(0, 0, 0, 0.1);
-            background: rgba(255, 255, 255, 0.8);
-            border-radius: 6px;
+            padding: 6px 40px 6px 12px;
+            border: none;
+            background: transparent;
+            border-radius: 999px;
             font-size: 13px;
-            font-weight: 600;
+            font-weight: 500;
             cursor: pointer;
             transition: all 0.15s ease;
-            opacity: 0.85;
-            color: #1d1d1f;
+            opacity: 0.55;
+            color: #1c1917;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -209,32 +204,23 @@
         }
 
         .tab-btn::after {
-            content: '';
-            position: absolute;
-            right: 0;
-            top: 0;
-            bottom: 0;
-            width: 60px;
-            background: linear-gradient(to right, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.8) 50%, rgba(255, 255, 255, 0.8) 100%);
-            pointer-events: none;
-            border-radius: 0 6px 6px 0;
+            display: none;
         }
 
         .tab-btn.active::after {
-            background: linear-gradient(to right, rgba(255, 255, 255, 0) 0%, white 50%, white 100%);
+            display: none;
         }
 
         .tab-btn.active {
-            background: white;
+            background: #1c1917;
             opacity: 1;
-            border-color: var(--primary);
-            color: var(--primary);
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            color: white;
+            box-shadow: none;
         }
 
         .tab-btn:hover:not(.active) {
-            opacity: 0.9;
-            background: white;
+            opacity: 0.75;
+            background: rgba(0,0,0,0.06);
         }
 
         .tab-close {
@@ -289,16 +275,16 @@
 
         .add-tab-btn {
             padding: 6px 12px;
-            border: 1px solid rgba(0, 0, 0, 0.2);
+            border: 1.5px dashed rgba(0, 0, 0, 0.2);
             background: transparent;
-            border-radius: 6px;
+            border-radius: 999px;
             font-size: 13px;
-            font-weight: 600;
+            font-weight: 500;
             cursor: pointer;
             transition: all 0.15s ease;
-            opacity: 0.85;
+            opacity: 0.5;
             line-height: 1;
-            color: #666;
+            color: #555;
             flex: 1;
             min-width: 0;
             height: auto;
@@ -858,7 +844,7 @@
         }
 
         .basisvarer-category .category-header {
-            background: rgba(255, 243, 200, 0.5);
+            background: transparent;
         }
 
         .basisvarer-disclaimer {
@@ -1129,17 +1115,11 @@
         }
 
         .shopping-list {
-            background: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(30px) saturate(180%);
-            -webkit-backdrop-filter: blur(30px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: 12px;
-            padding: 24px;
+            background: transparent;
+            border-radius: 0;
+            padding: 0;
             margin-top: 16px;
             margin-bottom: 20px;
-            box-shadow:
-                0 8px 32px rgba(31, 38, 135, 0.08),
-                inset 0 1px 0 rgba(255, 255, 255, 0.6);
         }
 
         .shopping-list.empty {
@@ -1184,18 +1164,25 @@
         }
 
         .category-header {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 1.35em;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-            color: #1d1d1f;
-            margin-bottom: 12px;
-            padding: 12px 0;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 0.875em;
+            font-weight: 600;
+            letter-spacing: 0;
+            color: #44403c;
+            margin-bottom: 8px;
+            padding: 0;
+            border-bottom: none;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
+        }
+
+        .category-color-bar {
+            width: 4px;
+            border-radius: 999px;
+            height: 18px;
+            flex-shrink: 0;
         }
 
         .category-header-left {
@@ -1289,27 +1276,27 @@
         .item {
             display: flex;
             align-items: center;
-            gap: 14px;
-            padding: 12px 14px;
-            background: rgba(0, 0, 0, 0.02);
-            border: 1px solid rgba(0, 0, 0, 0.04);
-            border-radius: 10px;
+            gap: 12px;
+            padding: 10px 12px;
+            background: white;
+            border: none;
+            border-radius: 12px;
             transition: all 0.15s ease;
             cursor: pointer;
-            min-height: 50px;
+            min-height: 46px;
         }
 
         .item:hover {
-            background: var(--primary-light);
-            border-color: var(--primary);
+            background: #f0fdf4;
         }
 
         .item.checked {
-            opacity: 0.4;
+            background: #f5f5f4;
         }
 
         .item.checked .item-name {
             text-decoration: line-through;
+            color: #a8a29e;
         }
 
         .item.highlight {
@@ -1330,10 +1317,34 @@
         }
 
         input[type="checkbox"] {
-            width: 20px;
-            height: 20px;
+            appearance: none;
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border: 2px solid #e2d9d0;
+            border-radius: 50%;
             cursor: pointer;
-            accent-color: var(--primary);
+            flex-shrink: 0;
+            position: relative;
+            transition: all 0.15s;
+        }
+
+        input[type="checkbox"]:checked {
+            background: #1c1917;
+            border-color: #1c1917;
+        }
+
+        input[type="checkbox"]:checked::after {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 2px;
+            width: 6px;
+            height: 10px;
+            border: 2.5px solid white;
+            border-top: none;
+            border-left: none;
+            transform: rotate(45deg);
         }
 
         .item input[type="checkbox"] {
@@ -5564,6 +5575,23 @@
 
             container.classList.remove('empty');
 
+            const CATEGORY_COLORS = {
+                'Frukt & Grønt': '#34d399',
+                'Meieri & Kjøl': '#60a5fa',
+                'Kjøtt & Fisk': '#f87171',
+                'Drikke': '#fb923c',
+                'Brød & Bakervarer': '#fbbf24',
+                'Godteri & Snacks': '#f472b6',
+                'Tørrvarelager & Hermetikk': '#d97706',
+                'Fryste varer': '#22d3ee',
+                'Urter & Krydder': '#4ade80',
+                'Husholdning & Rengjøring': '#a78bfa',
+                'Pålegg': '#c084fc',
+                'Laktosefri/Glutenfri': '#2dd4bf',
+                'Elektronikk': '#94a3b8',
+                'Basisvarer': '#a8a29e',
+            };
+
             const grouped = {};
             CATEGORIES.forEach(cat => {
                 grouped[cat] = shoppingList.filter(item => item.category === cat);
@@ -5612,10 +5640,12 @@
                 const isCollapsed = isCategoryCollapsed(category);
                 const collapsedClass = isCollapsed ? 'collapsed' : '';
 
+                const catColor = CATEGORY_COLORS[category] || '#a8a29e';
                 return `
                     <div class="category ${collapsedClass}" data-category="${category}">
                         <div class="category-header">
-                            <div class="category-header-left">
+                            <div class="category-header-left" style="display:flex;align-items:center;gap:8px;">
+                                <div class="category-color-bar" style="background:${catColor};"></div>
                                 <span>${t('categories.' + category)}</span>
                             </div>
                             <div class="category-header-right">
@@ -5655,7 +5685,8 @@
                 basisHtml = `
                     <div class="category basisvarer-category ${isCollapsed ? 'collapsed' : ''}" data-category="Basisvarer">
                         <div class="category-header">
-                            <div class="category-header-left">
+                            <div class="category-header-left" style="display:flex;align-items:center;gap:8px;">
+                                <div class="category-color-bar" style="background:#a8a29e;"></div>
                                 <span>${t('categories.Basisvarer')}</span>
                             </div>
                             <div class="category-header-right">

@@ -1112,7 +1112,7 @@
                 console.error('loadData (items/categories) error:', err);
             }
             try {
-                const pendingRes = await api('/api/collections/pending_approvals/records?perPage=200&filter=(status%3D%27pending%27)&sort=-created');
+                const pendingRes = await api('/api/collections/pending_approvals/records?perPage=200&filter=(status%3D%27pending%27)');
                 pendingApprovals = pendingRes.items || [];
                 const count = pendingApprovals.length;
                 document.getElementById('pendingCount').textContent = count;
@@ -1127,7 +1127,7 @@
 
         async function loadSharedLists() {
             try {
-                const res = await api('/api/collections/shared_lists/records?perPage=200&sort=-created');
+                const res = await api('/api/collections/shared_lists/records?perPage=200');
                 renderSharedLists(res.items || []);
             } catch (err) {
                 console.error('loadSharedLists error:', err);

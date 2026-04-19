@@ -2545,22 +2545,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
-    <!-- Firebase SDK -->
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-functions-compat.js"></script>
-    <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyASf48sq804zm9GD0cVMnN3ZLnjlKLog-4",
-            authDomain: "handle-litt.firebaseapp.com",
-            projectId: "handle-litt",
-            storageBucket: "handle-litt.firebasestorage.app",
-            messagingSenderId: "16911445254",
-            appId: "1:16911445254:web:456f1aa3c524632e2f0287",
-            measurementId: "G-P4GFWBFM3S"
-        };
-    </script>
+    <!-- PocketBase SDK -->
+    <script src="/pocketbase.umd.js"></script>
 
     <!-- EmailJS SDK -->
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
@@ -3025,20 +3011,138 @@
     </div>
 
     <script>
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.firestore();
-        const auth = firebase.auth();
-        const functions = firebase.functions();
+        const pb = new PocketBase(window.location.origin);
 
-        // Enable offline persistence
-        db.enablePersistence({ synchronizeTabs: true })
-            .catch(err => {
-                if (err.code === 'failed-precondition') {
-                    console.warn('Persistence failed: Multiple tabs open');
-                } else if (err.code === 'unimplemented') {
-                    console.warn('Persistence not supported by browser');
+        function getUserId() {
+            let id = localStorage.getItem('hl_userId');
+            if (!id) { id = crypto.randomUUID(); localStorage.setItem('hl_userId', id); }
+            return id;
+        }
+
+        function _genPbId() {
+            const bytes = crypto.getRandomValues(new Uint8Array(7));
+            return 'r' + Array.from(bytes).map(b => b.toString(16).padStart(2,'0')).join('').slice(0,14);
+        }
+
+        function _cleanPayload(data) {
+            const out = {};
+            for (const [k, v] of Object.entries(data)) {
+                if (v !== undefined) out[k] = v;
+            }
+            return out;
+        }
+
+        const db = {
+            collection(name) {
+                return {
+                    doc(id) {
+                        const _id = id || _genPbId();
+                        return {
+                            id: _id,
+                            async get() {
+                                const r = await fetch(`/api/collections/${name}/records/${_id}`);
+                                if (!r.ok) return { exists: false, data: () => null };
+                                const data = await r.json();
+                                return { exists: true, id: data.id, data: () => data };
+                            },
+                            async set(data) {
+                                const r = await fetch(`/api/collections/${name}/records`, {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify(_cleanPayload({ id: _id, ...data }))
+                                });
+                                if (!r.ok) throw new Error(await r.text());
+                                return r.json();
+                            },
+                            async update(data) {
+                                const r = await fetch(`/api/collections/${name}/records/${_id}`, {
+                                    method: 'PATCH',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify(_cleanPayload(data))
+                                });
+                                if (!r.ok) throw new Error(await r.text());
+                                return r.json();
+                            },
+                            async delete() {
+                                const r = await fetch(`/api/collections/${name}/records/${_id}`, { method: 'DELETE' });
+                                if (!r.ok) throw new Error(await r.text());
+                            },
+                            onSnapshot(callback, errCallback) {
+                                let unsub = null;
+                                let cancelled = false;
+                                fetch(`/api/collections/${name}/records/${_id}`)
+                                    .then(r => r.ok ? r.json() : Promise.reject(new Error('Not found')))
+                                    .then(data => { if (!cancelled) callback({ exists: true, id: data.id, data: () => data }); })
+                                    .catch(() => { if (!cancelled) callback({ exists: false }); });
+                                pb.collection(name).subscribe(_id, (e) => {
+                                    if (!cancelled) {
+                                        if (e.action === 'delete') callback({ exists: false });
+                                        else callback({ exists: true, id: e.record.id, data: () => e.record });
+                                    }
+                                }).then(fn => { unsub = fn; }).catch(err => errCallback?.(err));
+                                return function() { cancelled = true; if (unsub) unsub(); };
+                            }
+                        };
+                    },
+                    where(field, op, value) {
+                        let filters = [];
+                        const fv = typeof value === 'boolean' ? value : (value instanceof Date ? `"${value.toISOString()}"` : `"${value}"`);
+                        const opStr = op === '<' ? '<' : op === '>' ? '>' : '=';
+                        filters.push(`(${field}${opStr}${fv})`);
+                        const chain = {
+                            where(f, o, v) {
+                                const fv2 = typeof v === 'boolean' ? v : (v instanceof Date ? `"${v.toISOString()}"` : `"${v}"`);
+                                const op2 = o === '<' ? '<' : o === '>' ? '>' : '=';
+                                filters.push(`(${f}${op2}${fv2})`);
+                                return chain;
+                            },
+                            limit(n) { return chain; },
+                            async get() {
+                                const filter = filters.join('&&');
+                                const r = await fetch(`/api/collections/${name}/records?filter=${encodeURIComponent(filter)}&perPage=50`);
+                                if (!r.ok) return { empty: true, docs: [], size: 0 };
+                                const data = await r.json();
+                                return {
+                                    empty: !(data.items?.length),
+                                    size: data.items?.length || 0,
+                                    docs: (data.items || []).map(item => ({ id: item.id, ref: { id: item.id }, data: () => item, exists: true }))
+                                };
+                            }
+                        };
+                        return chain;
+                    },
+                    async get() {
+                        const r = await fetch(`/api/collections/${name}/records?perPage=500`);
+                        if (!r.ok) return { docs: [], size: 0 };
+                        const data = await r.json();
+                        return {
+                            size: data.totalItems || 0,
+                            docs: (data.items || []).map(item => ({ id: item.id, ref: { id: item.id }, data: () => item, exists: true }))
+                        };
+                    },
+                    batch() {
+                        return { delete() {}, set() {}, async commit() {} };
+                    }
+                };
+            },
+            batch() {
+                return { delete() {}, set() {}, async commit() {} };
+            }
+        };
+
+        const auth = {
+            get currentUser() { return { uid: getUserId() }; },
+            signInAnonymously() { getUserId(); return Promise.resolve(); }
+        };
+
+        const firebase = {
+            firestore: {
+                FieldValue: {
+                    serverTimestamp: () => new Date().toISOString(),
+                    delete: () => null
                 }
-            });
+            }
+        };
 
         // Check if language feature is enabled, if not force Norwegian
         const languageFeatureEnabled = localStorage.getItem('languageFeatureEnabled') === 'true';
@@ -3834,13 +3938,7 @@
             loadFromStorage();
             renderTabs();
 
-            // Wait for authentication to complete
-            try {
-                await auth.signInAnonymously();
-                console.log('Authenticated as:', auth.currentUser.uid);
-            } catch (err) {
-                console.error('Auth error:', err);
-            }
+            console.log('User ID:', getUserId());
 
             // DEAKTIVERT MIDLERTIDIG: Quota exceeded
             // await seedFirestore();
@@ -7340,29 +7438,7 @@
         }
 
         async function cleanupOldLists() {
-            try {
-                const thirtyDaysAgo = new Date();
-                thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-
-                const oldLists = await db.collection('sharedLists')
-                    .where('updatedAt', '<', thirtyDaysAgo)
-                    .get();
-
-                if (oldLists.empty) {
-                    console.log('Ingen gamle lister å slette');
-                    return;
-                }
-
-                const batch = db.batch();
-                oldLists.docs.forEach(doc => {
-                    batch.delete(doc.ref);
-                });
-
-                await batch.commit();
-                console.log(`Slettet ${oldLists.size} gamle lister`);
-            } catch (error) {
-                console.error('Error cleaning up old lists:', error);
-            }
+            // Cleanup handled by PocketBase admin
         }
 
         function closeShareModal() {
@@ -7827,15 +7903,29 @@
             document.getElementById('shareLoadingState').style.display = 'none';
             document.getElementById('shareEmptyState').style.display = 'block';
             document.getElementById('shareEmptyState').innerHTML = `
-                <p style="margin: 0 0 12px; color: #ff3b30; font-size: 14px; font-weight: 500;">Kunne ikke laste delingsinformasjon</p>
-                <p style="margin: 0 0 12px; color: #86868b; font-size: 13px;">Listen kan være korrupt eller slettet fra serveren.</p>
-                <button onclick="forceDeleteCorruptList()" style="width: 100%; padding: 10px; background: #ff3b30; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">Slett denne listen</button>
+                <p style="margin: 0 0 8px; color: #ff3b30; font-size: 14px; font-weight: 500;">Delingskoblingen er ikke lenger aktiv</p>
+                <p style="margin: 0 0 14px; color: #86868b; font-size: 13px;">Delingen er slettet eller utilgjengelig. Du kan tilbakestille delingen og starte på nytt.</p>
+                <button onclick="resetSharingOnly()" style="width: 100%; padding: 10px; background: #d97706; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-family: inherit; margin-bottom: 8px;">Tilbakestill deling</button>
+                <button onclick="forceDeleteCorruptList()" style="width: 100%; padding: 10px; background: transparent; color: #ff3b30; border: 1px solid #ff3b30; border-radius: 8px; font-weight: 500; cursor: pointer; font-family: inherit; font-size: 13px;">Slett hele listen</button>
             `;
             document.getElementById('shareActiveState').style.display = 'none';
         }
 
+        function resetSharingOnly() {
+            const list = lists[activeListId];
+            if (list && list.sharedListId) {
+                localStorage.removeItem('listOwnership_' + list.sharedListId);
+                list.sharedListId = null;
+                list.lastModified = new Date().toISOString();
+            }
+            saveListsToStorage();
+            closeCollaborateModal();
+            renderTabs();
+            showToast('Deling tilbakestilt');
+        }
+
         function forceDeleteCorruptList() {
-            if (!confirm('Er du sikker på at du vil slette denne listen?')) return;
+            if (!confirm('Er du sikker på at du vil slette hele listen?')) return;
 
             const list = lists[activeListId];
             if (list && list.sharedListId) {
@@ -8830,44 +8920,7 @@
 
         // Global function for syncing DATABASE to Firestore (called from admin panel)
         window.syncDatabaseToFirestore = async function() {
-            console.log('🔄 Synkroniserer DATABASE til Firestore...');
-
-            try {
-                // 1. Slett alle eksisterende varer
-                console.log('1️⃣ Sletter alle varer...');
-                const snapshot = await db.collection('globalItems').get();
-                const batch = db.batch();
-                snapshot.docs.forEach(doc => batch.delete(doc.ref));
-                await batch.commit();
-                console.log(`✅ Slettet ${snapshot.size} varer`);
-
-                // 2. Legg til alle varer fra DATABASE
-                console.log('2️⃣ Legger til varer fra DATABASE...');
-                let count = 0;
-                for (const [category, items] of Object.entries(DATABASE)) {
-                    const batch = db.batch();
-                    for (const item of items) {
-                        const docRef = db.collection('globalItems').doc();
-                        batch.set(docRef, {
-                            name_no: item,
-                            name_en: item,
-                            category: category,
-                            approved: true
-                        });
-                        count++;
-                    }
-                    await batch.commit();
-                    console.log(`  Kategori "${category}": ${items.length} varer`);
-                }
-
-                console.log(`✅ FERDIG! ${count} varer lagt til i Firestore`);
-                console.log('🔄 Clear cache: localStorage.removeItem("globalItemsCache"); localStorage.removeItem("globalCacheTime");');
-
-                return { success: true, count };
-            } catch (error) {
-                console.error('❌ Feil under synkronisering:', error);
-                return { success: false, error };
-            }
+            console.log('syncDatabaseToFirestore: not used with PocketBase');
         };
 
         // ============================================

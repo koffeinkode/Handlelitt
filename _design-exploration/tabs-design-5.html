@@ -1,0 +1,118 @@
+<!-- Design Name: Retning 5: Segmentert kontroll (iOS-stil radio, ikke nettleser-tabs) -->
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retning 5: Segmentert kontroll</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #e8e6e1; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 24px 16px; font-family: 'Bricolage Grotesque', sans-serif; }
+.phone { background: #f5f5f4; width: 390px; min-height: 780px; border-radius: 40px; overflow: hidden; box-shadow: 0 40px 80px rgba(0,0,0,0.25); }
+.status-bar { height: 48px; background: #f5f5f4; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 13px; font-weight: 600; }
+.header { padding: 8px 20px 16px; display: flex; align-items: center; justify-content: space-between; }
+.logo { font-size: 28px; font-weight: 700; color: #d97706; letter-spacing: -1px; }
+.header-right { display: flex; gap: 4px; }
+.icon-btn { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border: none; background: none; cursor: pointer; border-radius: 50%; }
+
+/* Segmented control — iOS style but with list context */
+.segment-area { padding: 0 20px 8px; }
+.segment-label { font-size: 11px; font-weight: 700; color: #a8a29e; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+.segment-control { background: rgba(0,0,0,0.06); border-radius: 12px; padding: 3px; display: flex; gap: 2px; }
+.segment-btn { flex: 1; padding: 9px 8px; border-radius: 9px; border: none; background: transparent; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 600; color: #78716c; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s; }
+.segment-btn.active { background: white; color: #1c1917; box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+.segment-btn.active .seg-dot { background: #34c759; }
+.seg-dot { width: 6px; height: 6px; border-radius: 50%; background: transparent; flex-shrink: 0; }
+.seg-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 80px; }
+.seg-count { font-size: 11px; font-weight: 400; opacity: 0.6; }
+.add-segment { flex: 0 0 36px; font-size: 20px; color: #a8a29e; }
+
+/* Active list metadata */
+.list-meta-row { padding: 4px 20px 14px; display: flex; align-items: center; justify-content: space-between; }
+.list-meta-name { font-size: 17px; font-weight: 700; color: #1c1917; }
+.collab-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; background: rgba(52,199,89,0.1); border: 1px solid rgba(52,199,89,0.25); border-radius: 8px; font-size: 12px; font-weight: 600; color: #34c759; cursor: pointer; }
+.collab-add-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; background: rgba(217,119,6,0.08); border: 1px solid rgba(217,119,6,0.2); border-radius: 8px; font-size: 12px; font-weight: 600; color: #d97706; cursor: pointer; }
+
+/* items */
+.list-area { padding: 0 20px; }
+.cat-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.cat-name { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; color: #44403c; }
+.cat-bar { width: 4px; height: 20px; border-radius: 99px; background: #84cc16; }
+.cat-count { font-size: 12px; color: #a8a29e; }
+.item-row { background: white; border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.item-check { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #d4d0cc; flex-shrink: 0; }
+.item-name { flex: 1; font-size: 15px; font-weight: 500; }
+.item-note { font-size: 12px; color: #a8a29e; }
+.item-btn { font-size: 13px; opacity: 0.45; padding: 4px; border: none; background: none; cursor: pointer; }
+
+.footer { background: rgba(255,255,255,0.95); border: 1px solid rgba(0,0,0,0.08); border-radius: 16px; margin: 16px; padding: 14px 16px; }
+.search-bar { display: flex; align-items: center; gap: 10px; color: #a8a29e; font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span>●●●</span></div>
+  <div class="header">
+    <div class="logo">handlelitt</div>
+    <div class="header-right">
+      <button class="icon-btn">☰</button>
+    </div>
+  </div>
+
+  <div class="segment-area">
+    <div class="segment-label">Mine handlelister</div>
+    <div class="segment-control">
+      <button class="segment-btn active">
+        <span class="seg-dot"></span>
+        <span class="seg-name">18. april</span>
+        <span class="seg-count">8</span>
+      </button>
+      <button class="segment-btn">
+        <span class="seg-dot"></span>
+        <span class="seg-name">Helgeliste</span>
+        <span class="seg-count">3</span>
+      </button>
+      <button class="segment-btn add-segment">+</button>
+    </div>
+  </div>
+
+  <div class="list-meta-row">
+    <div class="list-meta-name">18. april</div>
+    <div class="collab-badge">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      Delt med 2
+    </div>
+  </div>
+
+  <div class="list-area">
+    <div class="cat-header">
+      <div class="cat-name"><div class="cat-bar"></div>🥦 Frukt &amp; Grønt</div>
+      <div class="cat-count">3 varer ∨</div>
+    </div>
+    <div class="item-row">
+      <div class="item-check"></div>
+      <div style="flex:1"><div class="item-name">Banan</div><div class="item-note">Økologisk</div></div>
+      <button class="item-btn">✏️</button><button class="item-btn">×</button>
+    </div>
+    <div class="item-row">
+      <div class="item-check"></div>
+      <div class="item-name" style="flex:1">Tomat</div>
+      <button class="item-btn">✏️</button><button class="item-btn">×</button>
+    </div>
+    <div class="item-row">
+      <div class="item-check"></div>
+      <div class="item-name" style="flex:1">Eple</div>
+      <button class="item-btn">✏️</button><button class="item-btn">×</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="search-bar">✏️ Legg til vare...</div>
+  </div>
+</div>
+</body>
+</html>

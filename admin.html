@@ -287,15 +287,47 @@
             background: white;
             border: 1px solid #e2e8f0;
             border-radius: 12px;
-            padding: 20px;
         }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            cursor: pointer;
+            user-select: none;
+            border-radius: 12px;
+        }
+
+        .card.expanded .card-header {
+            border-radius: 12px 12px 0 0;
+            background: #f8fafc;
+        }
+
+        .card-header:hover { background: #f8fafc; }
 
         .card-title {
             font-size: 14px;
             font-weight: 600;
             color: #374151;
-            margin-bottom: 16px;
+            margin: 0;
         }
+
+        .card-chevron {
+            color: #94a3b8;
+            transition: transform 0.2s;
+            flex-shrink: 0;
+        }
+
+        .card.expanded .card-chevron { transform: rotate(180deg); }
+
+        .card-body {
+            padding: 16px 20px 20px;
+            display: none;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .card.expanded .card-body { display: block; }
 
         .card-divider {
             height: 1px;
@@ -637,10 +669,6 @@
         #searchItems:focus { border-color: #6366f1; }
     </style>
 
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-    <script src="firebase-config.js"></script>
 </head>
 <body>
 
@@ -649,15 +677,10 @@
         <div class="login-card">
             <div class="login-logo">handle<span>litt</span></div>
             <div class="login-sub">Admin panel</div>
-            <p>Logg inn med Google for å administrere varer og kategorier</p>
-            <button class="btn btn-indigo" onclick="signInWithGoogle()" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto;padding:10px 20px;">
-                <svg width="16" height="16" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M17.64 9.20454C17.64 8.56636 17.5827 7.95272 17.4764 7.36363H9V10.845H13.8436C13.635 11.97 13.0009 12.9231 12.0477 13.5613V15.8195H14.9564C16.6582 14.2527 17.64 11.9454 17.64 9.20454Z" fill="#4285F4"/>
-                    <path d="M9 18C11.43 18 13.4673 17.1941 14.9564 15.8195L12.0477 13.5613C11.2418 14.1013 10.2109 14.4204 9 14.4204C6.65591 14.4204 4.67182 12.8372 3.96409 10.71H0.957275V13.0418C2.43818 15.9831 5.48182 18 9 18Z" fill="#34A853"/>
-                    <path d="M3.96409 10.71C3.78409 10.17 3.68182 9.59318 3.68182 9C3.68182 8.40682 3.78409 7.83 3.96409 7.29V4.95818H0.957275C0.347727 6.17318 0 7.54773 0 9C0 10.4523 0.347727 11.8268 0.957275 13.0418L3.96409 10.71Z" fill="#FBBC05"/>
-                    <path d="M9 3.57955C10.3214 3.57955 11.5077 4.03364 12.4405 4.92545L15.0218 2.34409C13.4632 0.891818 11.4259 0 9 0C5.48182 0 2.43818 2.01682 0.957275 4.95818L3.96409 7.29C4.67182 5.16273 6.65591 3.57955 9 3.57955Z" fill="#EA4335"/>
-                </svg>
-                Logg inn med Google
+            <input type="email" id="adminEmailInput" placeholder="E-post" style="width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:15px;font-family:inherit;outline:none;margin-bottom:10px;box-sizing:border-box;" onkeydown="if(event.key==='Enter')document.getElementById('adminPasswordInput').focus()">
+            <input type="password" id="adminPasswordInput" placeholder="Passord" style="width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:15px;font-family:inherit;outline:none;margin-bottom:12px;box-sizing:border-box;" onkeydown="if(event.key==='Enter')signInWithPassword()">
+            <button class="btn btn-indigo" onclick="signInWithPassword()" style="width:100%;padding:10px;font-size:15px;">
+                Logg inn
             </button>
             <div id="loginError" class="login-error" style="display:none;"></div>
             <a href="index.html" class="login-back">← Tilbake til Handle Litt</a>
@@ -736,102 +759,133 @@
                     </div>
 
                     <!-- Feature toggles -->
-                    <div class="card">
-                        <h2 class="card-title">Funksjoner</h2>
-                        <div class="feature-toggle-row">
-                            <div>
-                                <p class="feature-toggle-label">🌐 Språkvalg (norsk/engelsk)</p>
-                                <p class="feature-toggle-desc">Viser språkknapper i burgermeny</p>
-                            </div>
-                            <button id="langToggleBtn" onclick="toggleLanguageFeature()" class="toggle-state-btn">🌐 Språkvalg: ❌</button>
+                    <div class="card expanded">
+                        <div class="card-header" onclick="toggleCard(this)">
+                            <h2 class="card-title">Funksjoner</h2>
+                            <svg class="card-chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
                         </div>
-                        <div class="card-divider"></div>
-                        <div class="feature-toggle-row">
-                            <div>
-                                <p class="feature-toggle-label">🤰 Graviditetsvarsel</p>
-                                <p class="feature-toggle-desc">⚠️ på varer som bør unngås</p>
+                        <div class="card-body">
+                            <div class="feature-toggle-row">
+                                <div>
+                                    <p class="feature-toggle-label">🌐 Språkvalg (norsk/engelsk)</p>
+                                    <p class="feature-toggle-desc">Viser språkknapper i burgermeny</p>
+                                </div>
+                                <button id="langToggleBtn" onclick="toggleLanguageFeature()" class="toggle-state-btn">🌐 Språkvalg: ❌</button>
                             </div>
-                            <button id="pregnancyToggleBtn" onclick="togglePregnancyWarning()" class="toggle-state-btn">🤰 Graviditetsvarsel: ❌</button>
+                            <div class="card-divider"></div>
+                            <div class="feature-toggle-row">
+                                <div>
+                                    <p class="feature-toggle-label">🤰 Graviditetsvarsel</p>
+                                    <p class="feature-toggle-desc">⚠️ på varer som bør unngås</p>
+                                </div>
+                                <button id="pregnancyToggleBtn" onclick="togglePregnancyWarning()" class="toggle-state-btn">🤰 Graviditetsvarsel: ❌</button>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Database tools -->
-                    <div class="card">
-                        <h2 class="card-title">Database</h2>
-                        <div class="btn-row">
-                            <button class="btn btn-secondary" onclick="checkDuplicates()">🔍 Sjekk duplikater</button>
-                            <button class="btn btn-secondary" onclick="exportDatabase()" id="exportBtn">📥 Eksporter DB</button>
-                            <button class="btn btn-danger" onclick="deleteAllLists()">Slett alle lister</button>
+                    <div class="card expanded">
+                        <div class="card-header" onclick="toggleCard(this)">
+                            <h2 class="card-title">Database</h2>
+                            <svg class="card-chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                        </div>
+                        <div class="card-body">
+                            <div class="btn-row">
+                                <button class="btn btn-secondary" onclick="checkDuplicates()">🔍 Sjekk duplikater</button>
+                                <button class="btn btn-secondary" onclick="exportDatabase()" id="exportBtn">📥 Eksporter DB</button>
+                                <button class="btn btn-danger" onclick="deleteAllLists()">Slett alle lister</button>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Active lists -->
-                    <div class="card" id="section-lists">
-                        <h2 class="card-title">Aktive lister</h2>
-                        <div id="sharedListsContainer"></div>
+                    <div class="card expanded" id="section-lists">
+                        <div class="card-header" onclick="toggleCard(this)">
+                            <h2 class="card-title">Aktive lister</h2>
+                            <svg class="card-chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                        </div>
+                        <div class="card-body">
+                            <div id="sharedListsContainer"></div>
+                        </div>
                     </div>
 
                     <!-- Pending approvals -->
-                    <div class="card" id="pendingSection">
-                        <h2 class="card-title">Ventende godkjenninger</h2>
-                        <div id="pendingList"></div>
+                    <div class="card" id="pendingSection" style="display:none;">
+                        <div class="card-header" onclick="toggleCard(this)">
+                            <h2 class="card-title">Ventende godkjenninger</h2>
+                            <svg class="card-chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                        </div>
+                        <div class="card-body">
+                            <div id="pendingList"></div>
+                        </div>
                     </div>
 
                     <!-- Add new item -->
-                    <div class="card">
-                        <h2 class="card-title">➕ Legg til ny vare</h2>
-                        <div class="add-item-grid">
-                            <div class="form-group">
-                                <label>Varenavn (norsk):</label>
-                                <input type="text" id="newItemName" placeholder="f.eks. potetgull" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('newItemNameEn').focus();}">
-                            </div>
-                            <div class="form-group">
-                                <label>Varenavn (engelsk):</label>
-                                <input type="text" id="newItemNameEn" placeholder="e.g. potato chips" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('newItemCategory').focus();}">
-                            </div>
-                            <div class="form-group">
-                                <label>Kategori:</label>
-                                <select id="newItemCategory" onkeydown="if(event.key==='Enter'){event.preventDefault();addNewItem();}">
-                                    <option value="">Velg kategori...</option>
-                                    <option value="Laktosefri/Glutenfri">Laktosefri/Glutenfri</option>
-                                    <option value="Frukt & Grønt">Frukt & Grønt</option>
-                                    <option value="Kjøtt & Fisk">Kjøtt & Fisk</option>
-                                    <option value="Pålegg">Pålegg</option>
-                                    <option value="Meieri & Kjøl">Meieri & Kjøl</option>
-                                    <option value="Brød & Bakervarer">Brød & Bakervarer</option>
-                                    <option value="Tørrvarelager & Hermetikk">Tørrvarelager & Hermetikk</option>
-                                    <option value="Fryste varer">Fryste varer</option>
-                                    <option value="Urter & Krydder">Urter & Krydder</option>
-                                    <option value="Drikke">Drikke</option>
-                                    <option value="Godteri & Snacks">Godteri & Snacks</option>
-                                    <option value="Husholdning & Rengjøring">Husholdning & Rengjøring</option>
-                                    <option value="Vinmonopolet">Vinmonopolet</option>
-                                    <option value="Kontorartikler">Kontorartikler</option>
-                                    <option value="Elektronikk">Elektronikk</option>
-                                    <option value="Apotek">Apotek</option>
-                                    <option value="Baby">Baby</option>
-                                    <option value="Diverse">Diverse</option>
-                                    <option value="Møbelbutikk">Møbelbutikk</option>
-                                    <option value="Skredder">Skredder</option>
-                                    <option value="Bensinstasjon">Bensinstasjon</option>
-                                </select>
-                            </div>
+                    <div class="card expanded">
+                        <div class="card-header" onclick="toggleCard(this)">
+                            <h2 class="card-title">➕ Legg til ny vare</h2>
+                            <svg class="card-chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
                         </div>
-                        <button class="btn btn-indigo" onclick="addNewItem()" id="addItemBtn" style="width:100%;margin-top:12px;">➕ Legg til vare</button>
+                        <div class="card-body">
+                            <div class="add-item-grid">
+                                <div class="form-group">
+                                    <label>Varenavn (norsk):</label>
+                                    <input type="text" id="newItemName" placeholder="f.eks. potetgull" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('newItemNameEn').focus();}">
+                                </div>
+                                <div class="form-group">
+                                    <label>Varenavn (engelsk):</label>
+                                    <input type="text" id="newItemNameEn" placeholder="e.g. potato chips" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('newItemCategory').focus();}">
+                                </div>
+                                <div class="form-group">
+                                    <label>Kategori:</label>
+                                    <select id="newItemCategory" onkeydown="if(event.key==='Enter'){event.preventDefault();addNewItem();}">
+                                        <option value="">Velg kategori...</option>
+                                        <option value="Laktosefri/Glutenfri">Laktosefri/Glutenfri</option>
+                                        <option value="Frukt & Grønt">Frukt & Grønt</option>
+                                        <option value="Kjøtt & Fisk">Kjøtt & Fisk</option>
+                                        <option value="Pålegg">Pålegg</option>
+                                        <option value="Meieri & Kjøl">Meieri & Kjøl</option>
+                                        <option value="Brød & Bakervarer">Brød & Bakervarer</option>
+                                        <option value="Tørrvarelager & Hermetikk">Tørrvarelager & Hermetikk</option>
+                                        <option value="Fryste varer">Fryste varer</option>
+                                        <option value="Urter & Krydder">Urter & Krydder</option>
+                                        <option value="Drikke">Drikke</option>
+                                        <option value="Godteri & Snacks">Godteri & Snacks</option>
+                                        <option value="Husholdning & Rengjøring">Husholdning & Rengjøring</option>
+                                        <option value="Vinmonopolet">Vinmonopolet</option>
+                                        <option value="Kontorartikler">Kontorartikler</option>
+                                        <option value="Elektronikk">Elektronikk</option>
+                                        <option value="Apotek">Apotek</option>
+                                        <option value="Baby">Baby</option>
+                                        <option value="Diverse">Diverse</option>
+                                        <option value="Møbelbutikk">Møbelbutikk</option>
+                                        <option value="Skredder">Skredder</option>
+                                        <option value="Bensinstasjon">Bensinstasjon</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button class="btn btn-indigo" onclick="addNewItem()" id="addItemBtn" style="width:100%;margin-top:12px;">➕ Legg til vare</button>
+                        </div>
                     </div>
 
                     <!-- Items / Categories -->
                     <div class="card" id="section-items">
-                        <div class="tabs">
-                            <button class="tab active" onclick="switchTab('items')">Varer</button>
-                            <button class="tab" onclick="switchTab('categories')">Kategorier</button>
+                        <div class="card-header" onclick="toggleCard(this)">
+                            <h2 class="card-title">Vareliste &amp; Kategorier</h2>
+                            <svg class="card-chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
                         </div>
-                        <div id="itemsTab">
-                            <input type="text" id="searchItems" placeholder="Søk etter varer...">
-                            <div id="itemsList" class="item-list"></div>
-                        </div>
-                        <div id="categoriesTab" style="display:none;">
-                            <div id="categoriesList" class="item-list"></div>
+                        <div class="card-body">
+                            <div class="tabs">
+                                <button class="tab active" onclick="switchTab('items')">Varer</button>
+                                <button class="tab" onclick="switchTab('categories')">Kategorier</button>
+                            </div>
+                            <div id="itemsTab">
+                                <input type="text" id="searchItems" placeholder="Søk etter varer...">
+                                <div id="itemsList" class="item-list"></div>
+                            </div>
+                            <div id="categoriesTab" style="display:none;">
+                                <div id="categoriesList" class="item-list"></div>
+                            </div>
                         </div>
                     </div>
 
@@ -881,709 +935,351 @@
         </div>
     </div>
 
-
     <script>
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.firestore();
-        const auth = firebase.auth();
+        const PB = window.location.origin;
+        let token = sessionStorage.getItem('pb_token') || null;
+
+        function jsq(val) { return JSON.stringify(val).replace(/"/g, '&quot;'); }
 
         let allItems = [];
         let allCategories = [];
-        let pendingApprovalsDocs = []; // Hold pending approvals for re-rendering
-        let currentView = 'all'; // 'all' | 'category'
+        let pendingApprovals = [];
+        let currentView = 'all';
         let selectedCategory = null;
-        let savedApprovalSelections = {}; // Lagre brukerens valg mellom re-renders
+        let savedApprovalSelections = {};
+        let editingItemId = null;
+        let editingCategoryId = null;
+        let duplicateData = null;
+        let isDeletingDuplicates = false;
 
-        // DATABASE - This will be synced to Firestore
-        const DATABASE = {
-            // Copy from index.html - fetched on demand
-        };
+        async function api(path, options = {}) {
+            const headers = { 'Content-Type': 'application/json' };
+            if (token) headers['Authorization'] = 'Bearer ' + token;
+            const res = await fetch(PB + path, { ...options, headers: { ...headers, ...(options.headers || {}) } });
+            if (res.status === 204) return null;
+            const body = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(body.message || `HTTP ${res.status}`);
+            return body;
+        }
 
-        // GODKJENTE ADMIN-EMAILS - Kun disse kan logge inn
-        const ALLOWED_ADMIN_EMAILS = [
-            'haugejohnsen@gmail.com'  // Legg til flere emails her ved behov
-        ];
-
-        document.getElementById('loadingScreen').style.display = 'none';
-
-        // Check auth state on page load
-        auth.onAuthStateChanged(user => {
-            if (user && ALLOWED_ADMIN_EMAILS.includes(user.email)) {
-                // Valid admin user logged in
-                document.getElementById('loginScreen').style.display = 'none';
-                document.getElementById('adminPanel').style.display = 'block';
-                document.getElementById('userEmail').textContent = user.email;
-                loadData();
-            } else if (user) {
-                // Logged in but not authorized
-                showLoginError('Din email har ikke admin-tilgang');
-                auth.signOut();
-            } else {
-                // Not logged in
-                document.getElementById('adminPanel').style.display = 'none';
-                document.getElementById('loginScreen').style.display = 'block';
+        async function fetchAll(collection, params = '') {
+            let page = 1;
+            let all = [];
+            while (true) {
+                const res = await api(`/api/collections/${collection}/records?perPage=500&page=${page}${params}`);
+                const items = res.items || [];
+                all = all.concat(items);
+                if (all.length >= res.totalItems || items.length === 0) break;
+                page++;
             }
+            return all;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('loadingScreen').style.display = 'none';
+            if (token) {
+                showAdminPanel();
+                loadData();
+            } else {
+                showLoginScreen();
+            }
+            setupListeners();
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape') {
+                    const modals = document.querySelectorAll('.modal.active');
+                    if (modals.length > 0) { modals.forEach(m => m.classList.remove('active')); return; }
+                    const n = document.getElementById('newItemName');
+                    if (n && (n.value || document.getElementById('newItemCategory').value)) {
+                        n.value = '';
+                        document.getElementById('newItemNameEn').value = '';
+                        document.getElementById('newItemCategory').value = '';
+                        n.focus();
+                    }
+                }
+            });
         });
 
-        async function signInWithGoogle() {
+        function setupListeners() {
+            document.getElementById('deleteDuplicatesBtn').addEventListener('click', deleteDuplicatesFromModal);
+            document.getElementById('closeDuplicatesBtn').addEventListener('click', closeDuplicatesModal);
+            document.getElementById('saveItemBtn').addEventListener('click', saveItemEdit);
+            document.getElementById('cancelItemBtn').addEventListener('click', closeEditItemModal);
+            document.getElementById('saveCategoryBtn').addEventListener('click', saveCategoryEdit);
+            document.getElementById('cancelCategoryBtn').addEventListener('click', closeEditCategoryModal);
+            const searchInput = document.getElementById('searchItems');
+            if (searchInput) {
+                searchInput.addEventListener('input', e => {
+                    const q = e.target.value.toLowerCase();
+                    const src = currentView === 'category' && selectedCategory
+                        ? allItems.filter(i => i.category === selectedCategory) : allItems;
+                    renderItems(src.filter(i => i.name_no.toLowerCase().includes(q) || i.category.toLowerCase().includes(q)));
+                });
+            }
+        }
+
+        function toggleCard(header) {
+            header.closest('.card').classList.toggle('expanded');
+        }
+
+        function showLoginScreen() {
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('adminPanel').style.display = 'none';
+            setTimeout(() => document.getElementById('adminEmailInput').focus(), 100);
+        }
+
+        function showAdminPanel() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('adminPanel').style.display = 'block';
+        }
+
+        async function signInWithPassword() {
+            const email = document.getElementById('adminEmailInput').value.trim();
+            const password = document.getElementById('adminPasswordInput').value;
+            if (!email || !password) { showLoginError('Fyll inn e-post og passord'); return; }
             try {
-                const provider = new firebase.auth.GoogleAuthProvider();
-                const result = await auth.signInWithPopup(provider);
-                const user = result.user;
-
-                // Check if user email is in allowed list
-                if (!ALLOWED_ADMIN_EMAILS.includes(user.email)) {
-                    showLoginError('Din email har ikke admin-tilgang. Kontakt administrator.');
-                    await auth.signOut();
-                    return;
-                }
-
-                // Success - onAuthStateChanged will handle the rest
-            } catch (error) {
-                console.error('Login error:', error);
-                if (error.code !== 'auth/popup-closed-by-user') {
-                    showLoginError('Innlogging feilet: ' + error.message);
-                }
+                const res = await fetch(PB + '/api/collections/_superusers/auth-with-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ identity: email, password })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) { showLoginError(data.message || 'Feil e-post eller passord'); return; }
+                token = data.token;
+                sessionStorage.setItem('pb_token', token);
+                showAdminPanel();
+                loadData();
+            } catch (err) {
+                showLoginError('Tilkoblingsfeil: ' + err.message);
             }
         }
 
         function showLoginError(message) {
-            const errorDiv = document.getElementById('loginError');
-            errorDiv.textContent = message;
-            errorDiv.style.display = 'block';
-            setTimeout(() => {
-                errorDiv.style.display = 'none';
-            }, 5000);
+            const el = document.getElementById('loginError');
+            el.textContent = message;
+            el.style.display = 'block';
+            setTimeout(() => el.style.display = 'none', 5000);
         }
 
         async function signOut() {
-            await auth.signOut();
+            token = null;
+            sessionStorage.removeItem('pb_token');
             document.getElementById('userEmail').textContent = '';
+            showLoginScreen();
         }
 
-        async function exportDatabase() {
-            const exportBtn = document.getElementById('exportBtn');
-            exportBtn.disabled = true;
-            exportBtn.textContent = '⏳ Eksporterer...';
-
-            try {
-                // Hent alle godkjente varer fra Firestore
-                const snapshot = await db.collection('globalItems')
-                    .where('approved', '==', true)
-                    .get();
-
-                // Grupper varer per kategori
-                const database = {};
-                snapshot.forEach(doc => {
-                    const data = doc.data();
-                    const category = data.category;
-                    const itemName = data.name_no;
-
-                    if (!database[category]) {
-                        database[category] = [];
-                    }
-                    database[category].push(itemName);
-                });
-
-                // Sorter kategorier og varer alfabetisk
-                const sortedDatabase = {};
-                Object.keys(database).sort().forEach(category => {
-                    sortedDatabase[category] = database[category].sort();
-                });
-
-                // Generer JavaScript-fil med DATABASE-konstant
-                const timestamp = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
-                const totalItems = snapshot.size;
-
-                let jsContent = `// Handle Litt Database Backup\n`;
-                jsContent += `// Eksportert: ${timestamp}\n`;
-                jsContent += `// Antall varer: ${totalItems}\n\n`;
-                jsContent += `const DATABASE = ${JSON.stringify(sortedDatabase, null, 4)};\n`;
-
-                // Last ned fil
-                const blob = new Blob([jsContent], { type: 'text/javascript' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `handle-litt-database-${timestamp}.js`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-
-                exportBtn.textContent = '✅ Eksportert!';
-                setTimeout(() => {
-                    exportBtn.textContent = '📥 Eksporter DB';
-                    exportBtn.disabled = false;
-                }, 2000);
-
-            } catch (error) {
-                console.error('Export error:', error);
-                alert('Feil ved eksport: ' + error.message);
-                exportBtn.textContent = '📥 Eksporter DB';
-                exportBtn.disabled = false;
-            }
-        }
-
-        function handleNewItemEnter() {
-            // Ikke lenger nødvendig, da Enter navigerer gjennom feltene
-        }
-
-        async function addNewItem() {
-            const nameInput = document.getElementById('newItemName');
-            const nameEnInput = document.getElementById('newItemNameEn');
-            const categorySelect = document.getElementById('newItemCategory');
-            const addBtn = document.getElementById('addItemBtn');
-
-            const name = nameInput.value.trim().toLowerCase();
-            const nameEn = nameEnInput.value.trim().toLowerCase() || name;
-            const category = categorySelect.value;
-
-            // Validering
-            if (!name) {
-                alert('Vennligst skriv inn et varenavn (norsk)');
-                nameInput.focus();
-                return;
-            }
-
-            if (!category) {
-                alert('Vennligst velg en kategori');
-                categorySelect.focus();
-                return;
-            }
-
-            addBtn.disabled = true;
-            addBtn.textContent = '⏳ Legger til...';
-
-            try {
-                // Sjekk om varen allerede finnes
-                const existing = await db.collection('globalItems')
-                    .where('name_no', '==', name)
-                    .where('category', '==', category)
-                    .limit(1)
-                    .get();
-
-                if (!existing.empty) {
-                    alert(`"${name}" finnes allerede i kategorien "${category}"`);
-                    addBtn.textContent = '➕ Legg til vare';
-                    addBtn.disabled = false;
-                    return;
-                }
-
-                // Legg til varen
-                await db.collection('globalItems').add({
-                    name_no: name,
-                    name_en: nameEn,
-                    category: category,
-                    approved: true,
-                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                });
-
-                // Oppdater database-versjon
-                const metadataRef = db.collection('metadata').doc('database');
-                const metadataDoc = await metadataRef.get();
-                const currentVersion = metadataDoc.exists ? (metadataDoc.data().databaseVersion || 1) : 1;
-                const newVersion = currentVersion + 1;
-
-                await metadataRef.set({
-                    databaseVersion: newVersion,
-                    lastUpdated: firebase.firestore.FieldValue.serverTimestamp(),
-                    totalItems: firebase.firestore.FieldValue.increment(1)
-                }, { merge: true });
-
-                console.log(`✅ "${name}" lagt til i "${category}" (database v${newVersion})`);
-
-                // Tøm feltene
-                nameInput.value = '';
-                nameEnInput.value = '';
-                categorySelect.value = '';
-
-                addBtn.textContent = '✅ Lagt til!';
-                setTimeout(() => {
-                    addBtn.textContent = '➕ Legg til vare';
-                    addBtn.disabled = false;
-                }, 2000);
-
-                // Oppdater listen
-                loadData();
-
-            } catch (error) {
-                console.error('Error adding item:', error);
-                alert('Feil ved å legge til vare: ' + error.message);
-                addBtn.textContent = '➕ Legg til vare';
-                addBtn.disabled = false;
-            }
-        }
-
-        // Setup global ESC key handler
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                // Close modals
-                const modals = document.querySelectorAll('.modal.active');
-                if (modals.length > 0) {
-                    modals.forEach(modal => modal.classList.remove('active'));
-                    return;
-                }
-
-                // Clear "Legg til vare" fields
-                const newItemName = document.getElementById('newItemName');
-                const newItemCategory = document.getElementById('newItemCategory');
-                if (newItemName && (newItemName.value || newItemCategory.value)) {
-                    newItemName.value = '';
-                    newItemCategory.value = '';
-                    newItemName.focus();
-                }
-            }
-        });
-
-        function loadData() {
-            console.log('🔄 Loading admin data...');
-
-            // Update UI
+        async function loadData() {
             updateLanguageToggleButton();
             updatePregnancyToggleButton();
-
-            // Load categories first (needed for approvals)
-            db.collection('globalCategories')
-                .where('approved', '==', true)
-                .orderBy('order')
-                .onSnapshot(snapshot => {
-                    console.log(`✅ Loaded ${snapshot.size} categories`);
-                    document.getElementById('categoriesCount').textContent = snapshot.size;
-                    allCategories = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-                    renderCategories(allCategories);
-
-                    // Re-render pending approvals hvis de er lastet
-                    if (pendingApprovalsDocs.length > 0) {
-                        console.log('Categories loaded, re-rendering pending approvals');
-                        renderPendingApprovals(pendingApprovalsDocs);
-                    }
-                }, error => {
-                    console.error('❌ Error loading categories:', error);
-                });
-
-            // Load pending approvals
-            db.collection('pendingApprovals')
-                .where('status', '==', 'pending')
-                .orderBy('submittedAt', 'desc')
-                .onSnapshot(snapshot => {
-                    console.log(`✅ Loaded ${snapshot.size} pending approvals`);
-                    document.getElementById('pendingCount').textContent = snapshot.size;
-                    const navBadge = document.getElementById('navPendingCount');
-                    if (navBadge) { navBadge.textContent = snapshot.size; navBadge.style.display = snapshot.size > 0 ? 'inline-flex' : 'none'; }
-                    pendingApprovalsDocs = snapshot.docs;
-                    renderPendingApprovals(pendingApprovalsDocs);
-                }, error => {
-                    console.error('❌ Error loading pending approvals:', error);
-                    // Prøv uten orderBy hvis det feiler
-                    console.log('🔄 Trying without orderBy...');
-                    db.collection('pendingApprovals')
-                        .where('status', '==', 'pending')
-                        .onSnapshot(snapshot => {
-                            console.log(`✅ Loaded ${snapshot.size} pending approvals (no orderBy)`);
-                            document.getElementById('pendingCount').textContent = snapshot.size;
-                            pendingApprovalsDocs = snapshot.docs;
-                            renderPendingApprovals(pendingApprovalsDocs);
-                        }, error2 => {
-                            console.error('❌ Error loading pending approvals (2nd attempt):', error2);
-                        });
-                });
-
-            // Load items
-            db.collection('globalItems')
-                .where('approved', '==', true)
-                .orderBy('category')
-                .onSnapshot(snapshot => {
-                    document.getElementById('itemsCount').textContent = snapshot.size;
-                    allItems = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-                    renderItems(allItems);
-                });
-
-            // Load shared lists
+            try {
+                const [cats, items] = await Promise.all([
+                    fetchAll('global_categories', '&sort=order'),
+                    fetchAll('global_items', '&sort=category')
+                ]);
+                allCategories = cats;
+                document.getElementById('categoriesCount').textContent = allCategories.length;
+                renderCategories(allCategories);
+                allItems = items;
+                document.getElementById('itemsCount').textContent = allItems.length;
+                renderItems(allItems);
+            } catch (err) {
+                if (err.message.includes('401') || err.message.includes('403')) {
+                    token = null;
+                    sessionStorage.removeItem('pb_token');
+                    showLoginScreen();
+                    return;
+                }
+                console.error('loadData (items/categories) error:', err);
+            }
+            try {
+                const pendingRes = await api('/api/collections/pending_approvals/records?perPage=200&filter=(status%3D%27pending%27)&sort=-created');
+                pendingApprovals = pendingRes.items || [];
+                const count = pendingApprovals.length;
+                document.getElementById('pendingCount').textContent = count;
+                const badge = document.getElementById('navPendingCount');
+                if (badge) { badge.textContent = count; badge.style.display = count > 0 ? 'inline-flex' : 'none'; }
+                renderPendingApprovals(pendingApprovals);
+            } catch (err) {
+                console.error('loadData (pending) error:', err);
+            }
             loadSharedLists();
+        }
 
-            // Setup event listeners (only once)
-            if (!window.listenersSetup) {
-                document.getElementById('deleteDuplicatesBtn').addEventListener('click', deleteDuplicatesFromModal);
-                document.getElementById('closeDuplicatesBtn').addEventListener('click', closeDuplicatesModal);
-                document.getElementById('saveItemBtn').addEventListener('click', saveItemEdit);
-                document.getElementById('cancelItemBtn').addEventListener('click', closeEditItemModal);
-                document.getElementById('saveCategoryBtn').addEventListener('click', saveCategoryEdit);
-                document.getElementById('cancelCategoryBtn').addEventListener('click', closeEditCategoryModal);
-                window.listenersSetup = true;
+        async function loadSharedLists() {
+            try {
+                const res = await api('/api/collections/shared_lists/records?perPage=200&sort=-created');
+                renderSharedLists(res.items || []);
+            } catch (err) {
+                console.error('loadSharedLists error:', err);
             }
         }
 
-        function loadSharedLists() {
-            db.collection('sharedLists')
-                .orderBy('createdAt', 'desc')
-                .onSnapshot(snapshot => {
-                    renderSharedLists(snapshot.docs);
-                });
-        }
-
-        function renderSharedLists(docs) {
+        function renderSharedLists(lists) {
             const container = document.getElementById('sharedListsContainer');
-
-            if (docs.length === 0) {
-                container.innerHTML = '<p style="color: #86868b; text-align: center; padding: 20px;">Ingen aktive delte lister</p>';
+            if (lists.length === 0) {
+                container.innerHTML = '<p style="color:#94a3b8;text-align:center;padding:20px;">Ingen aktive delte lister</p>';
                 return;
             }
-
-            container.innerHTML = docs.map(doc => {
-                const data = doc.data();
-                const listId = doc.id;
-                const shareCode = data.shareCode || '';
-                const createdAt = data.createdAt?.toDate();
-
-                // Calculate time alive
-                let timeAlive = '';
-                if (createdAt) {
-                    const now = new Date();
-                    const diffMs = now - createdAt;
-                    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-                    const diffDays = Math.floor(diffHours / 24);
-
-                    if (diffDays > 0) {
-                        timeAlive = `${diffDays} dag${diffDays === 1 ? '' : 'er'}`;
-                    } else {
-                        timeAlive = `${diffHours} time${diffHours === 1 ? '' : 'r'}`;
-                    }
-                } else {
-                    timeAlive = 'Ukjent alder';
+            container.innerHTML = lists.map(list => {
+                const shareCode = list.shareCode || list.id;
+                const created = list.created ? new Date(list.created) : null;
+                let timeAlive = 'Ukjent alder';
+                if (created) {
+                    const diffH = Math.floor((Date.now() - created) / 3600000);
+                    const diffD = Math.floor(diffH / 24);
+                    timeAlive = diffD > 0 ? `${diffD} dag${diffD === 1 ? '' : 'er'}` : `${diffH} time${diffH === 1 ? '' : 'r'}`;
                 }
-
-                // Count items
-                const items = data.items || {};
-                const totalItems = Object.keys(items).length;
-                const checkedItems = Object.values(items).filter(item => item.checked).length;
-
+                const items = list.items || {};
+                const total = typeof items === 'object' ? Object.keys(items).length : 0;
+                const checked = typeof items === 'object' ? Object.values(items).filter(i => i && i.checked).length : 0;
                 return `
-                    <div style="background: white; border: 1px solid rgba(0,0,0,0.1); border-radius: 12px; padding: 20px; margin-bottom: 16px;">
-                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px;">
+                    <div style="background:white;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin-bottom:16px;">
+                        <div style="display:flex;justify-content:space-between;align-items:start;">
                             <div>
-                                <h3 style="margin: 0 0 8px 0; font-size: 17px; font-weight: 600;">${shareCode}</h3>
-                                <p style="margin: 0; color: #86868b; font-size: 14px;">Aktiv i ${timeAlive}</p>
-                                <p style="margin: 4px 0 0 0; color: #86868b; font-size: 14px;">
-                                    ${totalItems} vare${totalItems === 1 ? '' : 'r'}
-                                    ${totalItems > 0 ? `(${checkedItems} sjekket av)` : ''}
-                                </p>
+                                <h3 style="margin:0 0 8px 0;font-size:17px;font-weight:600;">${shareCode}</h3>
+                                <p style="margin:0;color:#94a3b8;font-size:14px;">Aktiv i ${timeAlive}</p>
+                                <p style="margin:4px 0 0;color:#94a3b8;font-size:14px;">${total} vare${total === 1 ? '' : 'r'}${total > 0 ? ` (${checked} sjekket av)` : ''}</p>
                             </div>
-                            <div style="display: flex; gap: 8px;">
-                                <button
-                                    onclick="deactivateList('${listId}', '${shareCode}')"
-                                    style="padding: 8px 16px; background: #ff9500; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer;">
-                                    Deaktiver
-                                </button>
-                                <button
-                                    onclick="deleteList('${listId}', '${shareCode}')"
-                                    style="padding: 8px 16px; background: #ff3b30; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer;">
-                                    Slett
-                                </button>
-                            </div>
+                            <button onclick="deleteList('${list.id}', ${jsq(shareCode)})" style="padding:8px 16px;background:#fef2f2;color:#ef4444;border:1px solid #fecaca;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;">Slett</button>
                         </div>
                     </div>
                 `;
             }).join('');
         }
 
-        async function deactivateList(listId, shareCode) {
-            if (!confirm(`Er du sikker på at du vil deaktivere listen "${shareCode}"?\n\nListen vil bli satt til inaktiv, men kan reaktiveres senere.`)) {
-                return;
-            }
-
-            try {
-                await db.collection('sharedLists').doc(listId).update({
-                    active: false,
-                    deactivatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                });
-                console.log(`✅ Liste "${shareCode}" deaktivert`);
-            } catch (error) {
-                console.error('Error deactivating list:', error);
-                alert('Feil ved deaktivering: ' + error.message);
-            }
-        }
-
         async function deleteList(listId, shareCode) {
-            if (!confirm(`Er du sikker på at du vil SLETTE listen "${shareCode}"?\n\nDenne handlingen kan IKKE angres!`)) {
-                return;
-            }
-
+            if (!confirm(`Er du sikker på at du vil SLETTE listen "${shareCode}"?\n\nBrukere koblet til denne listen mister tilgang. Kan IKKE angres!`)) return;
             try {
-                await db.collection('sharedLists').doc(listId).delete();
-                console.log(`✅ Liste "${shareCode}" slettet`);
-            } catch (error) {
-                console.error('Error deleting list:', error);
-                alert('Feil ved sletting: ' + error.message);
+                await api(`/api/collections/shared_lists/records/${listId}`, { method: 'DELETE' });
+                loadSharedLists();
+            } catch (err) {
+                alert('Feil ved sletting: ' + err.message);
             }
         }
 
         async function deleteAllLists() {
-            // First confirmation
-            if (!confirm('Er du sikker på at du vil SLETTE ALLE aktive delte lister?\n\nDette vil slette alle lister permanent!')) {
-                return;
-            }
-
-            // Second confirmation (extra safety)
-            if (!confirm('SISTE ADVARSEL!\n\nDette vil slette ALLE delte lister og kan IKKE angres.\n\nEr du helt sikker?')) {
-                return;
-            }
-
+            if (!confirm('Er du sikker på at du vil SLETTE ALLE aktive delte lister?\n\nDette vil slette alle lister permanent!')) return;
+            if (!confirm('SISTE ADVARSEL!\n\nDette vil slette ALLE delte lister og kan IKKE angres.\n\nEr du helt sikker?')) return;
             try {
-                const snapshot = await db.collection('sharedLists').get();
-                const totalLists = snapshot.size;
-
-                if (totalLists === 0) {
-                    alert('Ingen lister å slette');
-                    return;
+                const res = await api('/api/collections/shared_lists/records?perPage=500');
+                const lists = res.items || [];
+                if (lists.length === 0) { alert('Ingen lister å slette'); return; }
+                for (const list of lists) {
+                    await api(`/api/collections/shared_lists/records/${list.id}`, { method: 'DELETE' });
                 }
-
-                // Delete all lists in a batch
-                const batch = db.batch();
-                snapshot.docs.forEach(doc => {
-                    batch.delete(doc.ref);
-                });
-
-                await batch.commit();
-                console.log(`✅ ${totalLists} liste${totalLists === 1 ? '' : 'r'} slettet`);
-                alert(`${totalLists} liste${totalLists === 1 ? '' : 'r'} slettet`);
-            } catch (error) {
-                console.error('Error deleting all lists:', error);
-                alert('Feil ved sletting av lister: ' + error.message);
+                alert(`${lists.length} liste${lists.length === 1 ? '' : 'r'} slettet`);
+                loadSharedLists();
+            } catch (err) {
+                alert('Feil ved sletting: ' + err.message);
             }
         }
 
-        function renderPendingApprovals(docs) {
-            console.log(`📋 Rendering ${docs.length} pending approvals`);
+        function renderPendingApprovals(approvals) {
             const container = document.getElementById('pendingList');
             const section = document.getElementById('pendingSection');
-
-            if (docs.length === 0) {
-                console.log('ℹ️ No pending approvals to show');
-                section.style.display = 'none';
-                return;
-            }
-
+            if (approvals.length === 0) { section.style.display = 'none'; return; }
             section.style.display = 'block';
+            section.classList.add('expanded');
 
-            // Initialiser savedApprovalSelections for nye godkjenninger
-            docs.forEach(doc => {
-                if (!savedApprovalSelections[doc.id]) {
-                    const data = doc.data();
-                    savedApprovalSelections[doc.id] = {
-                        category: data.data.category || '',
-                        enTranslation: ''
-                    };
+            approvals.forEach(a => {
+                if (!savedApprovalSelections[a.id]) {
+                    const d = typeof a.data === 'string' ? JSON.parse(a.data) : (a.data || {});
+                    savedApprovalSelections[a.id] = { category: d.category || '', enTranslation: '' };
                 }
             });
 
-            console.log('Rendering approvals, allCategories loaded:', allCategories.length > 0, 'count:', allCategories.length);
-
-            container.innerHTML = docs.map(doc => {
-                const data = doc.data();
-                const typeBadge = data.type === 'item'
-                    ? '<span class="type-badge item">Vare</span>'
-                    : '<span class="type-badge category">Kategori</span>';
-
-                const details = data.type === 'item'
-                    ? `Kategori: ${data.data.category}`
-                    : `Emoji: ${data.data.emoji}`;
-
-                const categoryDropdown = data.type === 'item' && allCategories.length > 0 ? `
+            container.innerHTML = approvals.map(a => {
+                const d = typeof a.data === 'string' ? JSON.parse(a.data) : (a.data || {});
+                const typeBadge = a.type === 'item' ? '<span class="type-badge item">Vare</span>' : '<span class="type-badge category">Kategori</span>';
+                const details = a.type === 'item' ? `Kategori: ${d.category || ''}` : `Emoji: ${d.emoji || ''}`;
+                const catDropdown = a.type === 'item' ? `
                     <div class="approval-field">
                         <label class="approval-label">Kategori:</label>
-                        <select id="category-${doc.id}" class="approval-select">
-                            ${allCategories.map(cat => `
-                                <option value="${cat.name_no}" ${cat.name_no === data.data.category ? 'selected' : ''}>
-                                    ${cat.name_no}
-                                </option>
-                            `).join('')}
+                        <select id="category-${a.id}" class="approval-select">
+                            ${allCategories.map(cat => `<option value="${cat.name_no}" ${cat.name_no === d.category ? 'selected' : ''}>${cat.name_no}</option>`).join('')}
                         </select>
                     </div>
-                ` : (data.type === 'item' ? `
-                    <div class="approval-field">
-                        <label class="approval-label">Kategori:</label>
-                        <p style="color: #86868b; font-size: 13px;">Laster kategorier...</p>
-                    </div>
-                ` : '');
-
+                ` : '';
                 return `
                     <div class="approval-card">
-                        <div class="approval-info">
-                            ${typeBadge}
-                            <h3>${data.data.name_no}</h3>
-                            <p>${details}</p>
-                        </div>
-                        ${categoryDropdown}
+                        <div class="approval-info">${typeBadge}<h3>${d.name_no || ''}</h3><p>${details}</p></div>
+                        ${catDropdown}
                         <div class="approval-field">
                             <label class="approval-label">Engelsk oversettelse (valgfri):</label>
-                            <input
-                                type="text"
-                                id="en-translation-${doc.id}"
-                                placeholder="English translation..."
-                                class="approval-input"
-                            >
+                            <input type="text" id="en-translation-${a.id}" placeholder="English translation..." class="approval-input">
                         </div>
                         <div class="approval-actions">
-                            <button class="btn-approve" onclick="approveItem('${doc.id}', '${data.type}')">✓ Godkjenn</button>
-                            <button class="btn-reject" onclick="rejectItem('${doc.id}')">✗ Avslå</button>
+                            <button class="btn-approve" onclick="approveItem('${a.id}', '${a.type}')">✓ Godkjenn</button>
+                            <button class="btn-reject" onclick="rejectItem('${a.id}')">✗ Avslå</button>
                         </div>
                     </div>
                 `;
             }).join('');
 
-            // Vent til neste event loop for å sikre at DOM er ferdig rendret
             setTimeout(() => {
-                // Restore saved selections after re-rendering og sett opp event listeners
-                docs.forEach(doc => {
-                    const categorySelect = document.getElementById(`category-${doc.id}`);
-                    const enInput = document.getElementById(`en-translation-${doc.id}`);
-
-                    console.log('Setting up listeners for', doc.id, 'categorySelect exists:', !!categorySelect);
-
-                    // Gjenopprett lagrede verdier
-                    if (savedApprovalSelections[doc.id]) {
-                        if (categorySelect) {
-                            categorySelect.value = savedApprovalSelections[doc.id].category;
-                        }
-                        if (enInput) {
-                            enInput.value = savedApprovalSelections[doc.id].enTranslation;
-                        }
+                approvals.forEach(a => {
+                    const catSel = document.getElementById(`category-${a.id}`);
+                    const enIn = document.getElementById(`en-translation-${a.id}`);
+                    if (savedApprovalSelections[a.id]) {
+                        if (catSel) catSel.value = savedApprovalSelections[a.id].category;
+                        if (enIn) enIn.value = savedApprovalSelections[a.id].enTranslation;
                     }
-
-                    // Legg til event listeners for å lagre endringer
-                    if (categorySelect) {
-                        categorySelect.addEventListener('change', (e) => {
-                            if (!savedApprovalSelections[doc.id]) {
-                                savedApprovalSelections[doc.id] = { category: '', enTranslation: '' };
-                            }
-                            savedApprovalSelections[doc.id].category = e.target.value;
-                            console.log('Category changed for', doc.id, 'to', e.target.value);
-                        });
-                    }
-
-                    if (enInput) {
-                        enInput.addEventListener('input', (e) => {
-                            if (!savedApprovalSelections[doc.id]) {
-                                savedApprovalSelections[doc.id] = { category: '', enTranslation: '' };
-                            }
-                            savedApprovalSelections[doc.id].enTranslation = e.target.value;
-                        });
-                    }
+                    if (catSel) catSel.addEventListener('change', e => {
+                        savedApprovalSelections[a.id] = savedApprovalSelections[a.id] || {};
+                        savedApprovalSelections[a.id].category = e.target.value;
+                    });
+                    if (enIn) enIn.addEventListener('input', e => {
+                        savedApprovalSelections[a.id] = savedApprovalSelections[a.id] || {};
+                        savedApprovalSelections[a.id].enTranslation = e.target.value;
+                    });
                 });
             }, 0);
         }
 
         async function approveItem(approvalId, type) {
+            const approval = pendingApprovals.find(a => a.id === approvalId);
+            if (!approval) return;
+            const d = typeof approval.data === 'string' ? JSON.parse(approval.data) : (approval.data || {});
+            const saved = savedApprovalSelections[approvalId] || {};
+            const enIn = document.getElementById(`en-translation-${approvalId}`);
+            const nameEn = saved.enTranslation || enIn?.value.trim() || d.name_no;
             try {
-                const approvalDoc = await db.collection('pendingApprovals').doc(approvalId).get();
-                const data = approvalDoc.data();
-
-                // Bruk lagrede verdier hvis tilgjengelig, ellers fall tilbake til DOM eller original data
-                const savedSelection = savedApprovalSelections[approvalId];
-                const enInput = document.getElementById(`en-translation-${approvalId}`);
-                const nameEn = savedSelection?.enTranslation || enInput?.value.trim() || data.data.name_no;
-
                 if (type === 'item') {
-                    const categorySelect = document.getElementById(`category-${approvalId}`);
-                    const selectedCategory = savedSelection?.category || categorySelect?.value || data.data.category;
-
-                    await db.collection('globalItems').add({
-                        name_no: data.data.name_no,
-                        name_en: nameEn,
-                        category: selectedCategory,
-                        approved: true,
-                        createdBy: data.submittedBy,
-                        createdAt: data.submittedAt,
-                        approvedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                        approvedBy: auth.currentUser.uid,
-                        usageCount: 0
-                    });
+                    const catSel = document.getElementById(`category-${approvalId}`);
+                    const category = saved.category || catSel?.value || d.category;
+                    await api('/api/collections/global_items/records', { method: 'POST', body: JSON.stringify({ name_no: d.name_no, name_en: nameEn, category }) });
                 } else if (type === 'category') {
-                    // Sjekk om kategori allerede eksisterer
-                    const existingCat = await db.collection('globalCategories')
-                        .where('name_no', '==', data.data.name_no)
-                        .where('approved', '==', true)
-                        .limit(1)
-                        .get();
-
-                    if (!existingCat.empty) {
-                        alert(`Kategorien "${data.data.name_no}" eksisterer allerede!`);
-                        return;
-                    }
-
-                    const maxOrderSnapshot = await db.collection('globalCategories')
-                        .orderBy('order', 'desc')
-                        .limit(1)
-                        .get();
-
-                    const maxOrder = maxOrderSnapshot.empty ? 0 : maxOrderSnapshot.docs[0].data().order;
-
-                    await db.collection('globalCategories').add({
-                        name_no: data.data.name_no,
-                        name_en: nameEn,
-                        emoji: data.data.emoji || '📦',
-                        order: maxOrder + 1,
-                        approved: true,
-                        createdBy: data.submittedBy,
-                        createdAt: data.submittedAt,
-                        approvedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                        approvedBy: auth.currentUser.uid
-                    });
+                    if (allCategories.find(c => c.name_no === d.name_no)) { alert(`Kategorien "${d.name_no}" eksisterer allerede!`); return; }
+                    const maxOrder = allCategories.reduce((m, c) => Math.max(m, c.order || 0), 0);
+                    await api('/api/collections/global_categories/records', { method: 'POST', body: JSON.stringify({ name_no: d.name_no, name_en: nameEn, emoji: d.emoji || '📦', order: maxOrder + 1 }) });
                 }
-
-                await approvalDoc.ref.update({
-                    status: 'approved',
-                    reviewedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                    reviewedBy: auth.currentUser.uid
-                });
-
-                // Rens opp lagrede verdier
+                await api(`/api/collections/pending_approvals/records/${approvalId}`, { method: 'PATCH', body: JSON.stringify({ status: 'approved' }) });
                 delete savedApprovalSelections[approvalId];
-            } catch (error) {
-                console.error('Error approving:', error);
-                alert('Kunne ikke godkjenne: ' + error.message);
+                loadData();
+            } catch (err) {
+                alert('Kunne ikke godkjenne: ' + err.message);
             }
         }
 
         async function rejectItem(approvalId) {
             try {
-                await db.collection('pendingApprovals').doc(approvalId).update({
-                    status: 'rejected',
-                    reviewedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                    reviewedBy: auth.currentUser.uid
-                });
-
-                // Rens opp lagrede verdier
+                await api(`/api/collections/pending_approvals/records/${approvalId}`, { method: 'PATCH', body: JSON.stringify({ status: 'rejected' }) });
                 delete savedApprovalSelections[approvalId];
-            } catch (error) {
-                console.error('Error rejecting:', error);
-                alert('Kunne ikke avslå: ' + error.message);
+                loadData();
+            } catch (err) {
+                alert('Kunne ikke avslå: ' + err.message);
             }
         }
 
         function renderItems(items) {
             const container = document.getElementById('itemsList');
-
             let html = '';
-
-            // Add breadcrumb if viewing a specific category
             if (currentView === 'category' && selectedCategory) {
                 html += `
-                    <div class="breadcrumb">
-                        <span class="breadcrumb-link" onclick="backToAllItems()">Varer</span>
-                        <span>›</span>
-                        <span class="breadcrumb-current">${selectedCategory}</span>
-                    </div>
-                    <button class="back-button" onclick="backToAllItems()">
-                        ← Tilbake til alle varer
-                    </button>
-                    <div style="background: rgba(102, 126, 234, 0.1); padding: 12px; border-radius: 8px; margin-bottom: 16px; text-align: center; font-weight: 600; color: var(--primary);">
-                        📦 ${items.length} varer i denne kategorien
-                    </div>
+                    <div class="breadcrumb"><span class="breadcrumb-link" onclick="backToAllItems()">Varer</span><span>›</span><span class="breadcrumb-current">${selectedCategory}</span></div>
+                    <button class="back-button" onclick="backToAllItems()">← Tilbake til alle varer</button>
+                    <div style="background:rgba(99,102,241,0.1);padding:12px;border-radius:8px;margin-bottom:16px;text-align:center;font-weight:600;color:var(--primary);">📦 ${items.length} varer i denne kategorien</div>
                 `;
             }
-
             html += items.map(item => `
                 <div class="item-row">
                     <div>
@@ -1592,27 +1288,26 @@
                     </div>
                     <div class="actions">
                         <button class="btn-small" onclick="editItem('${item.id}')" title="Rediger">✎</button>
-                        <button class="btn-small btn-delete" onclick="deleteItem('${item.id}', '${item.name_no}')" title="Slett">✕</button>
+                        <button class="btn-small btn-delete" onclick="deleteItem('${item.id}', ${jsq(item.name_no)})" title="Slett">✕</button>
                     </div>
                 </div>
             `).join('');
-
             container.innerHTML = html;
         }
 
-        function renderCategories(categories) {
+        function renderCategories(cats) {
             const container = document.getElementById('categoriesList');
-            container.innerHTML = categories.map(cat => {
-                const itemCount = allItems.filter(item => item.category === cat.name_no).length;
+            container.innerHTML = cats.map(cat => {
+                const count = allItems.filter(i => i.category === cat.name_no).length;
                 return `
-                    <div class="item-row category-row" onclick="viewCategory('${cat.name_no.replace(/'/g, "\\'")}')">
-                        <div style="flex: 1; cursor: pointer;">
-                            <span class="name">${cat.emoji} ${cat.name_no}</span>
-                            <span class="item-count">${itemCount} varer</span>
+                    <div class="item-row category-row" onclick="viewCategory(${jsq(cat.name_no)})">
+                        <div style="flex:1;cursor:pointer;">
+                            <span class="name">${cat.emoji || '📦'} ${cat.name_no}</span>
+                            <span class="item-count">${count} varer</span>
                         </div>
                         <div class="actions" onclick="event.stopPropagation()">
                             <button class="btn-small" onclick="editCategory('${cat.id}')" title="Rediger">✎</button>
-                            <button class="btn-small btn-delete" onclick="deleteCategory('${cat.id}', '${cat.name_no}')" title="Slett">✕</button>
+                            <button class="btn-small btn-delete" onclick="deleteCategory('${cat.id}', ${jsq(cat.name_no)})" title="Slett">✕</button>
                         </div>
                     </div>
                 `;
@@ -1622,99 +1317,82 @@
         function switchTab(tab) {
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
             event.target.classList.add('active');
-
-            if (tab === 'items') {
-                document.getElementById('itemsTab').style.display = 'block';
-                document.getElementById('categoriesTab').style.display = 'none';
-            } else {
-                document.getElementById('itemsTab').style.display = 'none';
-                document.getElementById('categoriesTab').style.display = 'block';
-            }
+            document.getElementById('itemsTab').style.display = tab === 'items' ? 'block' : 'none';
+            document.getElementById('categoriesTab').style.display = tab === 'categories' ? 'block' : 'none';
         }
 
         function viewCategory(categoryName) {
             currentView = 'category';
             selectedCategory = categoryName;
-
-            // Update URL hash
-            window.location.hash = `category=${encodeURIComponent(categoryName)}`;
-
-            // Switch to items tab
+            window.location.hash = 'category=' + encodeURIComponent(categoryName);
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
             document.querySelector('.tab[onclick*="items"]').classList.add('active');
             document.getElementById('itemsTab').style.display = 'block';
             document.getElementById('categoriesTab').style.display = 'none';
-
-            // Filter and render items for this category
-            const filteredItems = allItems.filter(item => item.category === categoryName);
-            renderItems(filteredItems);
+            renderItems(allItems.filter(i => i.category === categoryName));
         }
 
         function backToAllItems() {
             currentView = 'all';
             selectedCategory = null;
-
-            // Clear URL hash
             window.location.hash = '';
-
-            // Render all items
             renderItems(allItems);
         }
 
-        // Handle browser back/forward navigation
         window.addEventListener('hashchange', () => {
             const hash = window.location.hash.substring(1);
             if (hash.startsWith('category=')) {
-                const categoryName = decodeURIComponent(hash.substring(9));
-                if (currentView !== 'category' || selectedCategory !== categoryName) {
-                    viewCategory(categoryName);
-                }
+                const name = decodeURIComponent(hash.substring(9));
+                if (currentView !== 'category' || selectedCategory !== name) viewCategory(name);
             } else if (currentView === 'category') {
                 backToAllItems();
             }
         });
 
-        // Check hash on load
         window.addEventListener('load', () => {
             const hash = window.location.hash.substring(1);
-            if (hash.startsWith('category=')) {
-                const categoryName = decodeURIComponent(hash.substring(9));
-                setTimeout(() => viewCategory(categoryName), 500);
-            }
+            if (hash.startsWith('category=')) setTimeout(() => viewCategory(decodeURIComponent(hash.substring(9))), 500);
         });
 
-        let editingItemId = null;
+        async function addNewItem() {
+            const nameInput = document.getElementById('newItemName');
+            const nameEnInput = document.getElementById('newItemNameEn');
+            const categorySelect = document.getElementById('newItemCategory');
+            const addBtn = document.getElementById('addItemBtn');
+            const name_no = nameInput.value.trim().toLowerCase();
+            const name_en = nameEnInput.value.trim().toLowerCase() || name_no;
+            const category = categorySelect.value;
+            if (!name_no) { alert('Vennligst skriv inn et varenavn (norsk)'); nameInput.focus(); return; }
+            if (!category) { alert('Vennligst velg en kategori'); categorySelect.focus(); return; }
+            if (allItems.find(i => i.name_no.toLowerCase() === name_no && i.category === category)) {
+                alert(`"${name_no}" finnes allerede i kategorien "${category}"`);
+                return;
+            }
+            addBtn.disabled = true;
+            addBtn.textContent = '⏳ Legger til...';
+            try {
+                await api('/api/collections/global_items/records', { method: 'POST', body: JSON.stringify({ name_no, name_en, category }) });
+                nameInput.value = ''; nameEnInput.value = ''; categorySelect.value = '';
+                addBtn.textContent = '✅ Lagt til!';
+                setTimeout(() => { addBtn.textContent = '➕ Legg til vare'; addBtn.disabled = false; }, 2000);
+                loadData();
+            } catch (err) {
+                alert('Feil ved å legge til vare: ' + err.message);
+                addBtn.textContent = '➕ Legg til vare';
+                addBtn.disabled = false;
+            }
+        }
 
         async function editItem(itemId) {
             const item = allItems.find(i => i.id === itemId);
-
-            if (!item) {
-                alert('Fant ikke varen!');
-                return;
-            }
-
-            // Store the ID we're editing
+            if (!item) { alert('Fant ikke varen!'); return; }
             editingItemId = itemId;
-
-            // Populate the form
             document.getElementById('editItemNameNo').value = item.name_no;
             document.getElementById('editItemNameEn').value = item.name_en || item.name_no;
-
-            // Populate category dropdown
-            const categorySelect = document.getElementById('editItemCategory');
-            categorySelect.innerHTML = allCategories.map(cat => `
-                <option value="${cat.name_no}" ${cat.name_no === item.category ? 'selected' : ''}>
-                    ${cat.emoji || '📦'} ${cat.name_no}
-                </option>
-            `).join('');
-
-            // Show modal
+            const catSel = document.getElementById('editItemCategory');
+            catSel.innerHTML = allCategories.map(cat => `<option value="${cat.name_no}" ${cat.name_no === item.category ? 'selected' : ''}>${cat.emoji || '📦'} ${cat.name_no}</option>`).join('');
             document.getElementById('editItemModal').classList.add('active');
-
-            // Focus on name field
-            setTimeout(() => {
-                document.getElementById('editItemNameNo').focus();
-            }, 100);
+            setTimeout(() => document.getElementById('editItemNameNo').focus(), 100);
         }
 
         function closeEditItemModal() {
@@ -1724,70 +1402,38 @@
 
         async function saveItemEdit() {
             if (!editingItemId) return;
-
-            const newNameNo = document.getElementById('editItemNameNo').value.trim();
-            const newNameEn = document.getElementById('editItemNameEn').value.trim();
-            const newCategory = document.getElementById('editItemCategory').value.trim();
-
-            if (!newNameNo) {
-                alert('Norsk navn kan ikke være tomt!');
-                return;
-            }
-
-            if (!newCategory) {
-                alert('Kategori må velges!');
-                return;
-            }
-
+            const name_no = document.getElementById('editItemNameNo').value.trim();
+            const name_en = document.getElementById('editItemNameEn').value.trim();
+            const category = document.getElementById('editItemCategory').value.trim();
+            if (!name_no) { alert('Norsk navn kan ikke være tomt!'); return; }
+            if (!category) { alert('Kategori må velges!'); return; }
             try {
-                await db.collection('globalItems').doc(editingItemId).update({
-                    name_no: newNameNo,
-                    name_en: newNameEn || newNameNo,
-                    category: newCategory
-                });
-
+                await api(`/api/collections/global_items/records/${editingItemId}`, { method: 'PATCH', body: JSON.stringify({ name_no, name_en: name_en || name_no, category }) });
                 closeEditItemModal();
-                // onSnapshot will automatically refresh
-            } catch (error) {
-                alert('Kunne ikke oppdatere: ' + error.message);
+                loadData();
+            } catch (err) {
+                alert('Kunne ikke oppdatere: ' + err.message);
             }
         }
 
         async function deleteItem(itemId, itemName) {
-            if (confirm(`Er du sikker på at du vil slette "${itemName}"?`)) {
-                try {
-                    await db.collection('globalItems').doc(itemId).delete();
-                    // onSnapshot will automatically refresh
-                } catch (error) {
-                    alert('Kunne ikke slette: ' + error.message);
-                }
+            if (!confirm(`Er du sikker på at du vil slette "${itemName}"?`)) return;
+            try {
+                await api(`/api/collections/global_items/records/${itemId}`, { method: 'DELETE' });
+                loadData();
+            } catch (err) {
+                alert('Kunne ikke slette: ' + err.message);
             }
         }
 
-        let editingCategoryId = null;
-
         function editCategory(catId) {
             const cat = allCategories.find(c => c.id === catId);
-
-            if (!cat) {
-                alert('Fant ikke kategorien!');
-                return;
-            }
-
-            // Store the ID we're editing
+            if (!cat) { alert('Fant ikke kategorien!'); return; }
             editingCategoryId = catId;
-
-            // Populate the form
             document.getElementById('editCategoryName').value = cat.name_no;
             document.getElementById('editCategoryEmoji').value = cat.emoji || '📦';
-
-            // Show modal
             document.getElementById('editCategoryModal').classList.add('active');
-
-            // Focus on name field
-            setTimeout(() => {
-                document.getElementById('editCategoryName').focus();
-            }, 100);
+            setTimeout(() => document.getElementById('editCategoryName').focus(), 100);
         }
 
         function closeEditCategoryModal() {
@@ -1797,393 +1443,145 @@
 
         async function saveCategoryEdit() {
             if (!editingCategoryId) return;
-
-            const newName = document.getElementById('editCategoryName').value.trim();
-            const newEmoji = document.getElementById('editCategoryEmoji').value.trim();
-
-            if (!newName) {
-                alert('Kategorinavn kan ikke være tomt!');
-                return;
-            }
-
-            if (!newEmoji) {
-                alert('Emoji kan ikke være tomt!');
-                return;
-            }
-
+            const name_no = document.getElementById('editCategoryName').value.trim();
+            const emoji = document.getElementById('editCategoryEmoji').value.trim();
+            if (!name_no) { alert('Kategorinavn kan ikke være tomt!'); return; }
+            if (!emoji) { alert('Emoji kan ikke være tomt!'); return; }
             try {
-                await db.collection('globalCategories').doc(editingCategoryId).update({
-                    name_no: newName,
-                    emoji: newEmoji
-                });
+                await api(`/api/collections/global_categories/records/${editingCategoryId}`, { method: 'PATCH', body: JSON.stringify({ name_no, emoji }) });
                 closeEditCategoryModal();
-            } catch (error) {
-                alert('Kunne ikke oppdatere: ' + error.message);
+                loadData();
+            } catch (err) {
+                alert('Kunne ikke oppdatere: ' + err.message);
             }
         }
 
         async function deleteCategory(catId, catName) {
-            if (confirm(`Er du sikker på at du vil slette kategorien "${catName}"?`)) {
-                try {
-                    await db.collection('globalCategories').doc(catId).delete();
-                    // onSnapshot will automatically refresh
-                } catch (error) {
-                    alert('Kunne ikke slette: ' + error.message);
-                }
+            if (!confirm(`Er du sikker på at du vil slette kategorien "${catName}"?`)) return;
+            try {
+                await api(`/api/collections/global_categories/records/${catId}`, { method: 'DELETE' });
+                loadData();
+            } catch (err) {
+                alert('Kunne ikke slette: ' + err.message);
             }
         }
 
-        function getSimilarity(str1, str2) {
-            const s1 = str1.toLowerCase().trim();
-            const s2 = str2.toLowerCase().trim();
-
-            // Levenshtein distance
-            const matrix = [];
-            for (let i = 0; i <= s2.length; i++) {
-                matrix[i] = [i];
+        async function exportDatabase() {
+            const exportBtn = document.getElementById('exportBtn');
+            exportBtn.disabled = true;
+            exportBtn.textContent = '⏳ Eksporterer...';
+            try {
+                const res = await api('/api/collections/global_items/records?perPage=2000&sort=category');
+                const items = res.items || [];
+                const db = {};
+                items.forEach(i => { if (!db[i.category]) db[i.category] = []; db[i.category].push(i.name_no); });
+                const sorted = {};
+                Object.keys(db).sort().forEach(k => { sorted[k] = db[k].sort(); });
+                const ts = new Date().toISOString().split('T')[0];
+                const js = `// Handle Litt Database Backup\n// Eksportert: ${ts}\n// Antall varer: ${items.length}\n\nconst DATABASE = ${JSON.stringify(sorted, null, 4)};\n`;
+                const blob = new Blob([js], { type: 'text/javascript' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = `handle-litt-database-${ts}.js`;
+                document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                exportBtn.textContent = '✅ Eksportert!';
+                setTimeout(() => { exportBtn.textContent = '📥 Eksporter DB'; exportBtn.disabled = false; }, 2000);
+            } catch (err) {
+                alert('Feil ved eksport: ' + err.message);
+                exportBtn.textContent = '📥 Eksporter DB';
+                exportBtn.disabled = false;
             }
-            for (let j = 0; j <= s1.length; j++) {
-                matrix[0][j] = j;
-            }
-            for (let i = 1; i <= s2.length; i++) {
-                for (let j = 1; j <= s1.length; j++) {
-                    if (s2.charAt(i - 1) === s1.charAt(j - 1)) {
-                        matrix[i][j] = matrix[i - 1][j - 1];
-                    } else {
-                        matrix[i][j] = Math.min(
-                            matrix[i - 1][j - 1] + 1,
-                            matrix[i][j - 1] + 1,
-                            matrix[i - 1][j] + 1
-                        );
-                    }
-                }
-            }
-            const distance = matrix[s2.length][s1.length];
-            const maxLen = Math.max(s1.length, s2.length);
-            return 1 - (distance / maxLen);
         }
 
-        // Store duplicate data globally for deletion
-        let duplicateData = null;
+        function getSimilarity(s1, s2) {
+            s1 = s1.toLowerCase().trim(); s2 = s2.toLowerCase().trim();
+            const m = [];
+            for (let i = 0; i <= s2.length; i++) m[i] = [i];
+            for (let j = 0; j <= s1.length; j++) m[0][j] = j;
+            for (let i = 1; i <= s2.length; i++)
+                for (let j = 1; j <= s1.length; j++)
+                    m[i][j] = s2[i-1] === s1[j-1] ? m[i-1][j-1] : Math.min(m[i-1][j-1]+1, m[i][j-1]+1, m[i-1][j]+1);
+            return 1 - m[s2.length][s1.length] / Math.max(s1.length, s2.length);
+        }
 
         async function checkDuplicates() {
-            console.log('Checking for duplicates...');
-            const duplicateItems = {};
-            const duplicateCategories = {};
-
-            // Find duplicate items (same name_no and category)
-            allItems.forEach(item => {
-                const key = `${item.name_no.toLowerCase().trim()}_${item.category}`;
-                if (!duplicateItems[key]) {
-                    duplicateItems[key] = [];
-                }
-                duplicateItems[key].push(item);
-            });
-
-            // Find duplicate categories (same name_no)
-            allCategories.forEach(cat => {
-                const key = cat.name_no.toLowerCase().trim();
-                if (!duplicateCategories[key]) {
-                    duplicateCategories[key] = [];
-                }
-                duplicateCategories[key].push(cat);
-            });
-
-            // Show results
-            const itemDups = Object.entries(duplicateItems).filter(([_, items]) => items.length > 1);
-            const catDups = Object.entries(duplicateCategories).filter(([_, cats]) => cats.length > 1);
-
-            // Store for later deletion
+            const iMap = {}, cMap = {};
+            allItems.forEach(i => { const k = `${i.name_no.toLowerCase().trim()}_${i.category}`; if (!iMap[k]) iMap[k] = []; iMap[k].push(i); });
+            allCategories.forEach(c => { const k = c.name_no.toLowerCase().trim(); if (!cMap[k]) cMap[k] = []; cMap[k].push(c); });
+            const itemDups = Object.entries(iMap).filter(([,v]) => v.length > 1);
+            const catDups = Object.entries(cMap).filter(([,v]) => v.length > 1);
             duplicateData = { itemDups, catDups };
 
-            let message = '';
+            let msg = itemDups.length > 0
+                ? `📦 Varer med duplikater (${itemDups.length}):\n` + itemDups.map(([,items]) => `\n"${items[0].name_no}" (${items[0].category}): ${items.length} forekomster\n  IDs: ${items.map(i => i.id.substring(0,8)).join(', ')}`).join('\n')
+                : '✅ Ingen duplikate varer';
+            msg += '\n\n';
+            msg += catDups.length > 0
+                ? `📁 Kategorier med duplikater (${catDups.length}):\n` + catDups.map(([,cats]) => `\n"${cats[0].name_no}": ${cats.length} forekomster\n  IDs: ${cats.map(c => c.id.substring(0,8)).join(', ')}`).join('\n')
+                : '✅ Ingen duplikate kategorier';
 
-            if (itemDups.length > 0) {
-                message += `📦 Varer med duplikater (${itemDups.length}):\n`;
-                itemDups.forEach(([key, items]) => {
-                    message += `\n"${items[0].name_no}" (${items[0].category}): ${items.length} forekomster\n`;
-                    message += `  IDs: ${items.map(i => i.id.substring(0, 8)).join(', ')}\n`;
-                });
-            } else {
-                message += '✅ Ingen duplikate varer\n';
-            }
-
-            message += '\n';
-
-            if (catDups.length > 0) {
-                message += `📁 Kategorier med duplikater (${catDups.length}):\n`;
-                catDups.forEach(([key, cats]) => {
-                    message += `\n"${cats[0].name_no}": ${cats.length} forekomster\n`;
-                    message += `  IDs: ${cats.map(c => c.id.substring(0, 8)).join(', ')}\n`;
-                });
-            } else {
-                message += '✅ Ingen duplikate kategorier\n';
-            }
-
-            // Find fuzzy duplicates (similar items that might be the same)
-            const fuzzyDuplicates = [];
-            for (let i = 0; i < allItems.length; i++) {
-                for (let j = i + 1; j < allItems.length; j++) {
-                    const item1 = allItems[i];
-                    const item2 = allItems[j];
-
-                    // Only compare items in the same category
-                    if (item1.category !== item2.category) continue;
-
-                    const similarity = getSimilarity(item1.name_no, item2.name_no);
-                    if (similarity > 0.7 && similarity < 1.0) { // 70% similar but not identical
-                        fuzzyDuplicates.push({
-                            items: [item1, item2],
-                            similarity: Math.round(similarity * 100)
-                        });
-                    }
+            const fuzzy = [];
+            for (let i = 0; i < allItems.length; i++)
+                for (let j = i+1; j < allItems.length; j++) {
+                    if (allItems[i].category !== allItems[j].category) continue;
+                    const sim = getSimilarity(allItems[i].name_no, allItems[j].name_no);
+                    if (sim > 0.7 && sim < 1.0) fuzzy.push({ items: [allItems[i], allItems[j]], similarity: Math.round(sim * 100) });
                 }
+            if (fuzzy.length > 0) {
+                msg += `\n\n🔎 Mulige duplikater (${fuzzy.length}):\n`;
+                fuzzy.slice(0, 10).forEach(({items, similarity}) => { msg += `\n"${items[0].name_no}" ↔ "${items[1].name_no}" (${similarity}% likt)\n  Kategori: ${items[0].category}`; });
+                if (fuzzy.length > 10) msg += `\n\n... og ${fuzzy.length - 10} flere`;
             }
 
-            if (fuzzyDuplicates.length > 0) {
-                message += `\n🔎 Mulige duplikater (${fuzzyDuplicates.length}):\n`;
-                fuzzyDuplicates.slice(0, 10).forEach(({ items, similarity }) => {
-                    message += `\n"${items[0].name_no}" ↔ "${items[1].name_no}" (${similarity}% likt)\n`;
-                    message += `  Kategori: ${items[0].category}\n`;
-                });
-                if (fuzzyDuplicates.length > 10) {
-                    message += `\n... og ${fuzzyDuplicates.length - 10} flere\n`;
-                }
-            }
-
-            // Show modal with results
-            document.getElementById('duplicatesReport').textContent = message;
-
-            // Show delete button only if there are duplicates
-            const deleteBtn = document.getElementById('deleteDuplicatesBtn');
-            if (itemDups.length > 0 || catDups.length > 0) {
-                deleteBtn.style.display = 'block';
-            } else {
-                deleteBtn.style.display = 'none';
-            }
-
+            document.getElementById('duplicatesReport').textContent = msg;
+            document.getElementById('deleteDuplicatesBtn').style.display = (itemDups.length > 0 || catDups.length > 0) ? 'block' : 'none';
             document.getElementById('duplicatesModal').classList.add('active');
         }
 
         function closeDuplicatesModal() {
             document.getElementById('duplicatesModal').classList.remove('active');
             duplicateData = null;
-            isDeletingDuplicates = false; // Reset flag when closing
+            isDeletingDuplicates = false;
         }
 
-        let isDeletingDuplicates = false;
-
         async function deleteDuplicatesFromModal() {
-            console.log('=== deleteDuplicatesFromModal START ===');
-
-            // Prevent multiple simultaneous executions
-            if (isDeletingDuplicates) {
-                console.log('Already deleting, ignoring click');
-                return;
-            }
-
-            if (!duplicateData) {
-                console.error('No duplicate data found');
-                alert('Ingen duplikatdata funnet!');
-                return;
-            }
-
+            if (isDeletingDuplicates) return;
+            if (!duplicateData) { alert('Ingen duplikatdata funnet!'); return; }
             const { itemDups, catDups } = duplicateData;
-            console.log('Item dups to delete:', itemDups.length);
-            console.log('Category dups to delete:', catDups.length);
-
-            if (itemDups.length === 0 && catDups.length === 0) {
-                alert('Ingen duplikater å slette!');
-                return;
-            }
-
-            // Set flag and disable button
+            if (itemDups.length === 0 && catDups.length === 0) { alert('Ingen duplikater å slette!'); return; }
             isDeletingDuplicates = true;
             const deleteBtn = document.getElementById('deleteDuplicatesBtn');
             deleteBtn.disabled = true;
-            deleteBtn.style.opacity = '0.5';
-            deleteBtn.style.cursor = 'not-allowed';
-
-            let deletedItems = 0;
-            let deletedCategories = 0;
-
-            // Show progress
             document.getElementById('duplicatesReport').textContent = '⏳ Sletter duplikater...';
-
             try {
-                // Collect all IDs to delete
-                const itemsToDelete = [];
-                const categoriesToDelete = [];
-
-                // Collect duplicate items (keep first, delete rest)
-                // LIMIT: Only delete 10 items per click to avoid quota
-                console.log('Collecting items to delete...');
-                let collectedCount = 0;
-                for (const [_, items] of itemDups) {
-                    for (let i = 1; i < items.length; i++) {
-                        if (collectedCount >= 10) break;
-                        itemsToDelete.push(items[i].id);
-                        collectedCount++;
+                let deleted = 0;
+                for (const [, items] of itemDups) {
+                    for (let i = 1; i < items.length && deleted < 10; i++) {
+                        await api(`/api/collections/global_items/records/${items[i].id}`, { method: 'DELETE' });
+                        deleted++;
                     }
-                    if (collectedCount >= 10) break;
+                    if (deleted >= 10) break;
                 }
-                deletedItems = itemsToDelete.length;
-                console.log(`Items to delete (max 10): ${deletedItems}`);
-
-                // Collect duplicate categories (keep first, delete rest)
-                console.log('Collecting categories to delete...');
-                for (const [_, cats] of catDups) {
-                    for (let i = 1; i < cats.length; i++) {
-                        categoriesToDelete.push(cats[i].id);
-                    }
-                }
-                deletedCategories = categoriesToDelete.length;
-                console.log(`Categories to delete: ${deletedCategories}`);
-
-                // Delete in one small batch (max 10 items)
-                console.log(`Deleting ${itemsToDelete.length} items...`);
-
-                const batch = db.batch();
-                itemsToDelete.forEach(id => {
-                    batch.delete(db.collection('globalItems').doc(id));
-                });
-
-                await batch.commit();
-                console.log(`✅ Deleted ${itemsToDelete.length} duplicate items`);
-
-                console.log('✅ Deletion complete!');
-
-                // Re-enable button
-                deleteBtn.disabled = false;
-                deleteBtn.style.opacity = '1';
-                deleteBtn.style.cursor = 'pointer';
-                isDeletingDuplicates = false;
-
-                // Update report - encourage clicking again
-                document.getElementById('duplicatesReport').textContent =
-                    `✅ Slettet ${deletedItems} duplikater!\n\nKlikk "Sjekk duplikater" for å se om det er flere.`;
-
-                console.log('=== deleteDuplicatesFromModal COMPLETE ===');
-
-            } catch (error) {
-                console.error('=== ERROR during deletion ===', error);
-                document.getElementById('duplicatesReport').textContent = `❌ Feil under sletting:\n\n${error.message}`;
-                alert('Feil under sletting: ' + error.message);
-
-                // Re-enable button and reset flag on error
-                deleteBtn.disabled = false;
-                deleteBtn.style.opacity = '1';
-                deleteBtn.style.cursor = 'pointer';
-                isDeletingDuplicates = false;
+                document.getElementById('duplicatesReport').textContent = `✅ Slettet ${deleted} duplikater!\n\nKlikk "Sjekk duplikater" for å se om det er flere.`;
+            } catch (err) {
+                document.getElementById('duplicatesReport').textContent = `❌ Feil under sletting:\n\n${err.message}`;
             }
+            deleteBtn.disabled = false;
+            isDeletingDuplicates = false;
         }
 
-        async function addMissingItems() {
-            const missingItems = [
-                // Norske snacks
-                { name_no: 'Ostepop', name_en: 'Cheese puffs', category: 'Godteri & Snacks' },
-                { name_no: 'Smash', name_en: 'Smash', category: 'Godteri & Snacks' },
-                { name_no: 'Nidar Smil', name_en: 'Nidar Smil', category: 'Godteri & Snacks' },
-                { name_no: 'Sørlandschips', name_en: 'Sørlandschips', category: 'Godteri & Snacks' },
-                { name_no: 'Kims chips', name_en: 'Kims chips', category: 'Godteri & Snacks' },
-                { name_no: 'Maarud chips', name_en: 'Maarud chips', category: 'Godteri & Snacks' },
-                { name_no: 'Nugatti', name_en: 'Nugatti', category: 'Godteri & Snacks' },
-                { name_no: 'First Price ostepop', name_en: 'First Price cheese puffs', category: 'Godteri & Snacks' },
-                { name_no: 'Sørlandskjeks', name_en: 'Sørland cookies', category: 'Godteri & Snacks' },
-                { name_no: 'Ballerina kjeks', name_en: 'Ballerina cookies', category: 'Godteri & Snacks' },
-                { name_no: 'Hm chips', name_en: 'Hm chips', category: 'Godteri & Snacks' },
-                { name_no: 'Ritz kjeks', name_en: 'Ritz crackers', category: 'Godteri & Snacks' },
-                { name_no: 'Pringles', name_en: 'Pringles', category: 'Godteri & Snacks' },
-                { name_no: 'Crispo', name_en: 'Crispo', category: 'Godteri & Snacks' },
-
-                // Posten-kategorien
-                { name_no: 'Pakke', name_en: 'Package', category: 'Posten' }
-            ];
-
-            if (!confirm(`Vil du legge til ${missingItems.length} manglende varer?\n\n- Norske snacks (${missingItems.length - 1} stk)\n- Pakke i Posten (1 stk)`)) {
-                return;
-            }
-
-            let added = 0;
-            let skipped = 0;
-
-            for (const item of missingItems) {
-                // Check if already exists
-                const exists = allItems.some(existing =>
-                    existing.name_no.toLowerCase().trim() === item.name_no.toLowerCase().trim() &&
-                    existing.category === item.category
-                );
-
-                if (exists) {
-                    console.log(`Skipping "${item.name_no}" - already exists`);
-                    skipped++;
-                    continue;
-                }
-
-                try {
-                    await db.collection('globalItems').add({
-                        name_no: item.name_no,
-                        name_en: item.name_en,
-                        category: item.category,
-                        approved: true,
-                        addedBy: 'admin',
-                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                    });
-                    added++;
-                    console.log(`Added: ${item.name_no}`);
-                } catch (error) {
-                    console.error(`Failed to add "${item.name_no}":`, error);
-                }
-            }
-
-            alert(`✅ Ferdig!\n\nLagt til: ${added} varer\nHoppet over (finnes fra før): ${skipped} varer`);
-        }
-
-        // Search items
-        document.addEventListener('DOMContentLoaded', () => {
-            const searchInput = document.getElementById('searchItems');
-            if (searchInput) {
-                searchInput.addEventListener('input', (e) => {
-                    const query = e.target.value.toLowerCase();
-
-                    // Start with all items or category items
-                    let itemsToSearch = allItems;
-                    if (currentView === 'category' && selectedCategory) {
-                        itemsToSearch = allItems.filter(item => item.category === selectedCategory);
-                    }
-
-                    const filtered = itemsToSearch.filter(item =>
-                        item.name_no.toLowerCase().includes(query) ||
-                        item.category.toLowerCase().includes(query)
-                    );
-                    renderItems(filtered);
-                });
-            }
-        });
-
-        // Language feature toggle - aktiverer/deaktiverer språkvalg i appen
         function toggleLanguageFeature() {
-            const currentStatus = localStorage.getItem('languageFeatureEnabled') === 'true';
-            const newStatus = !currentStatus;
-
-            localStorage.setItem('languageFeatureEnabled', newStatus);
-
-            // Update button
+            const current = localStorage.getItem('languageFeatureEnabled') === 'true';
+            localStorage.setItem('languageFeatureEnabled', !current);
             updateLanguageToggleButton();
-
-            // If disabling, reset app to Norwegian
-            if (!newStatus) {
-                localStorage.setItem('language', 'no');
-            }
+            if (current) localStorage.setItem('language', 'no');
         }
 
         function updateLanguageToggleButton() {
             const enabled = localStorage.getItem('languageFeatureEnabled') === 'true';
-            const toggleBtn = document.getElementById('langToggleBtn');
-
-            if (toggleBtn) {
-                toggleBtn.textContent = `🌐 Språkvalg: ${enabled ? '✅' : '❌'}`;
-            }
+            const btn = document.getElementById('langToggleBtn');
+            if (btn) btn.textContent = `🌐 Språkvalg: ${enabled ? '✅' : '❌'}`;
         }
 
         function togglePregnancyWarning() {
@@ -2195,11 +1593,8 @@
         function updatePregnancyToggleButton() {
             const enabled = localStorage.getItem('hl_pregnancyMode') === 'true';
             const btn = document.getElementById('pregnancyToggleBtn');
-            if (btn) {
-                btn.textContent = `🤰 Graviditetsvarsel: ${enabled ? '✅' : '❌'}`;
-            }
+            if (btn) btn.textContent = `🤰 Graviditetsvarsel: ${enabled ? '✅' : '❌'}`;
         }
-
     </script>
 </body>
 </html>

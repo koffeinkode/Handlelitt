@@ -1,0 +1,119 @@
+<!-- Design Name: Retning 6: Listeinformasjon integrert i innholdet (ingen synlig "tab-komponent") -->
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retning 6: Ingen tabs – liste i header</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #e8e6e1; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 24px 16px; font-family: 'Bricolage Grotesque', sans-serif; }
+.phone { background: #f5f5f4; width: 390px; min-height: 780px; border-radius: 40px; overflow: hidden; box-shadow: 0 40px 80px rgba(0,0,0,0.25); }
+.status-bar { height: 48px; background: #f5f5f4; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 13px; font-weight: 600; }
+
+/* Combined header + list identity */
+.top-bar { padding: 8px 20px 16px; }
+.top-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.logo { font-size: 28px; font-weight: 700; color: #d97706; letter-spacing: -1px; }
+.header-right { display: flex; gap: 4px; }
+.icon-btn { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border: none; background: none; cursor: pointer; border-radius: 50%; opacity: 0.45; font-size: 20px; }
+
+/* List identity row — replaces tabs entirely */
+.list-identity { background: white; border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); }
+.list-identity-icon { width: 38px; height: 38px; border-radius: 10px; background: rgba(217,119,6,0.1); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.list-identity-center { flex: 1; min-width: 0; }
+.list-identity-name { font-size: 16px; font-weight: 700; color: #1c1917; }
+.list-identity-sub { font-size: 12px; color: #a8a29e; margin-top: 2px; display: flex; align-items: center; gap: 6px; }
+.shared-dot-label { display: inline-flex; align-items: center; gap: 3px; color: #34c759; font-weight: 600; }
+.list-identity-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.switch-btn { font-size: 12px; color: #d97706; font-weight: 600; background: rgba(217,119,6,0.08); border: 1px solid rgba(217,119,6,0.15); border-radius: 8px; padding: 4px 8px; cursor: pointer; white-space: nowrap; }
+.invite-btn { font-size: 12px; color: #34c759; font-weight: 600; background: rgba(52,199,89,0.08); border: 1px solid rgba(52,199,89,0.2); border-radius: 8px; padding: 4px 8px; cursor: pointer; }
+
+/* items */
+.list-area { padding: 0 20px; }
+.cat-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.cat-name { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; color: #44403c; }
+.cat-bar { width: 4px; height: 20px; border-radius: 99px; background: #84cc16; }
+.cat-count { font-size: 12px; color: #a8a29e; }
+.item-row { background: white; border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.item-check { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #d4d0cc; flex-shrink: 0; }
+.item-name { flex: 1; font-size: 15px; font-weight: 500; }
+.item-note { font-size: 12px; color: #a8a29e; }
+.item-btn { font-size: 13px; opacity: 0.45; padding: 4px; border: none; background: none; cursor: pointer; }
+
+.footer { background: rgba(255,255,255,0.95); border: 1px solid rgba(0,0,0,0.08); border-radius: 16px; margin: 16px; padding: 14px 16px; }
+.search-bar { display: flex; align-items: center; gap: 10px; color: #a8a29e; font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span>●●●</span></div>
+
+  <div class="top-bar">
+    <div class="top-row">
+      <div class="logo">handlelitt</div>
+      <div class="header-right">
+        <button class="icon-btn">☰</button>
+      </div>
+    </div>
+
+    <!-- List identity replaces tabs — always visible, contextual actions in same row -->
+    <div class="list-identity">
+      <div class="list-identity-icon">🛒</div>
+      <div class="list-identity-center">
+        <div class="list-identity-name">18. april</div>
+        <div class="list-identity-sub">
+          8 varer ·
+          <span class="shared-dot-label">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Delt med 2
+          </span>
+        </div>
+      </div>
+      <div class="list-identity-right">
+        <button class="switch-btn">Bytt liste ⌄</button>
+        <button class="invite-btn">+ Inviter</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="list-area">
+    <div class="cat-header">
+      <div class="cat-name"><div class="cat-bar"></div>🥦 Frukt &amp; Grønt</div>
+      <div class="cat-count">3 varer ∨</div>
+    </div>
+    <div class="item-row">
+      <div class="item-check"></div>
+      <div style="flex:1"><div class="item-name">Banan</div><div class="item-note">Økologisk</div></div>
+      <button class="item-btn">✏️</button><button class="item-btn">×</button>
+    </div>
+    <div class="item-row">
+      <div class="item-check"></div>
+      <div class="item-name" style="flex:1">Tomat</div>
+      <button class="item-btn">✏️</button><button class="item-btn">×</button>
+    </div>
+    <div class="item-row">
+      <div class="item-check"></div>
+      <div class="item-name" style="flex:1">Eple</div>
+      <button class="item-btn">✏️</button><button class="item-btn">×</button>
+    </div>
+    <div style="margin-top:16px;">
+    <div class="cat-header">
+      <div class="cat-name"><div class="cat-bar" style="background:#fb923c;"></div>🥛 Meieriprodukter</div>
+      <div class="cat-count">2 varer ∨</div>
+    </div>
+    <div class="item-row">
+      <div class="item-check"></div>
+      <div class="item-name" style="flex:1">Melk</div>
+      <button class="item-btn">✏️</button><button class="item-btn">×</button>
+    </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="search-bar">✏️ Legg til vare...</div>
+  </div>
+</div>
+</body>
+</html>

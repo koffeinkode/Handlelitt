@@ -810,7 +810,7 @@
                     </div>
 
                     <!-- Pending approvals -->
-                    <div class="card" id="pendingSection" style="display:none;">
+                    <div class="card" id="section-pending" style="display:none;">
                         <div class="card-header" onclick="toggleCard(this)">
                             <h2 class="card-title">Ventende godkjenninger</h2>
                             <svg class="card-chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
@@ -1175,7 +1175,7 @@
 
         function renderPendingApprovals(approvals) {
             const container = document.getElementById('pendingList');
-            const section = document.getElementById('pendingSection');
+            const section = document.getElementById('section-pending');
             if (approvals.length === 0) { section.style.display = 'none'; return; }
             section.style.display = 'block';
             section.classList.add('expanded');

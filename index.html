@@ -312,6 +312,105 @@
             /* Arver all styling fra .add-tab-btn */
         }
 
+        /* List card switcher */
+        .list-card-item {
+            background: white;
+            border: 2px solid transparent;
+            border-radius: 16px;
+            padding: 14px;
+            cursor: pointer;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: box-shadow 0.15s;
+        }
+        .list-card-item.active {
+            border-color: #d97706;
+            background: #fffbf5;
+            box-shadow: 0 0 0 3px rgba(217,119,6,0.1), 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .list-card-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1c1917;
+            margin-bottom: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .list-card-count {
+            font-size: 11px;
+            color: #a8a29e;
+            margin-bottom: 10px;
+        }
+        .list-card-share {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 9px;
+            background: rgba(217,119,6,0.08);
+            border: 1px solid rgba(217,119,6,0.2);
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #d97706;
+            cursor: pointer;
+            width: 100%;
+            justify-content: center;
+            font-family: inherit;
+            flex: none;
+            min-width: auto;
+            transition: all 0.15s;
+        }
+        .list-card-share.shared {
+            background: rgba(52,199,89,0.08);
+            border-color: rgba(52,199,89,0.25);
+            color: #16a34a;
+        }
+        .list-card-share:hover { opacity: 0.8; }
+        .list-card-delete {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.06);
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.45;
+            color: #1c1917;
+            flex: none;
+            min-width: auto;
+            padding: 0;
+            line-height: 1;
+            transition: all 0.15s;
+        }
+        .list-card-delete:hover { opacity: 1; background: rgba(220,38,38,0.1); color: #dc2626; }
+        .add-list-card-btn {
+            background: transparent;
+            border: 2px dashed rgba(0,0,0,0.14);
+            border-radius: 16px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            min-height: 116px;
+            font-family: inherit;
+            color: #a8a29e;
+            font-size: 11px;
+            font-weight: 600;
+            flex: none;
+            min-width: auto;
+            padding: 0;
+            transition: all 0.15s;
+        }
+        .add-list-card-btn:hover { border-color: rgba(0,0,0,0.25); color: #78716c; }
+
         /* Responsive tabs */
         @media (max-width: 600px) {
             .tabs-container,
@@ -3617,6 +3716,7 @@
         // Firestore listeners (én per delt liste)
         let sharedListListeners = {};  // {'local-1': unsubscribeFn, ...}
         let collaborateModalListener = null;  // Listener for collaborate modal
+        let listDeletionInProgress = false;  // Guard mot ghost-click under sletting
 
         // UI state
         let lastAddedItemId = null;
@@ -6515,6 +6615,7 @@
 
             let confirmMsg = `⚠️ "${list.name}" er en delt liste.\n\n`;
 
+
             if (isListesjef) {
                 confirmMsg += 'Når du sletter listen fjernes den fra alle deltakere. Dette kan ikke angres.';
             } else {
@@ -6528,6 +6629,11 @@
             if (!confirm(confirmMsg)) {
                 return;
             }
+
+            listDeletionInProgress = true;
+            // Ghost-click guard: confirm()-dialogen kan sende klikk til underliggende elementer
+            // når den lukkes. Setter en timeout for å ignorere slike klikk.
+            setTimeout(() => { listDeletionInProgress = false; }, 400);
 
             try {
                 // Stopp listener
@@ -7711,6 +7817,7 @@
         // ===== COLLABORATE MODAL FUNCTIONS =====
 
         async function showCollaborateModal() {
+            if (listDeletionInProgress) return;
             console.log('=== showCollaborateModal() called ===');
             const modal = document.getElementById('collaborateModal');
             const hasItems = shoppingList.length > 0;

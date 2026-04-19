@@ -316,8 +316,8 @@
         .list-card-item {
             background: white;
             border: 2px solid transparent;
-            border-radius: 16px;
-            padding: 14px;
+            border-radius: 14px;
+            padding: 10px 12px;
             cursor: pointer;
             box-shadow: 0 1px 4px rgba(0,0,0,0.06);
             display: flex;
@@ -334,15 +334,16 @@
             font-size: 14px;
             font-weight: 700;
             color: #1c1917;
-            margin-bottom: 3px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            flex: 1;
+            min-width: 0;
         }
         .list-card-count {
             font-size: 11px;
             color: #a8a29e;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
         .list-card-share {
             display: flex;
@@ -5354,61 +5355,34 @@
         }
 
         async function submitItemForApproval(itemName, categoryName) {
-            console.log('submitItemForApproval called:', itemName, categoryName);
-
-            if (!auth.currentUser) {
-                console.error('Cannot submit for approval - not authenticated');
-                return;
-            }
-
             try {
-                const docRef = await db.collection('pendingApprovals').add({
-                    type: 'item',
-                    status: 'pending',
-                    submittedBy: auth.currentUser.uid,
-                    submittedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                    reviewedAt: null,
-                    reviewedBy: null,
-                    data: {
-                        name_no: itemName,
-                        name_en: null,
-                        category: categoryName
-                    }
+                await fetch('/api/collections/pending_approvals/records', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        type: 'item',
+                        status: 'pending',
+                        data: JSON.stringify({ name_no: itemName, name_en: null, category: categoryName })
+                    })
                 });
-                console.log('✅ Item sent for approval:', itemName, 'Doc ID:', docRef.id);
+                console.log('✅ Item sent for approval:', itemName);
             } catch (error) {
                 console.error('❌ Error submitting item:', error);
-                console.error('Error details:', error.code, error.message);
             }
         }
 
         async function submitCategoryForApproval(categoryName) {
-            if (!auth.currentUser) return;
-
             try {
-                // Sjekk om kategori allerede venter på godkjenning
-                const existing = await db.collection('pendingApprovals')
-                    .where('type', '==', 'category')
-                    .where('data.name_no', '==', categoryName)
-                    .where('status', '==', 'pending')
-                    .get();
-
-                if (!existing.empty) return;
-
-                await db.collection('pendingApprovals').add({
-                    type: 'category',
-                    status: 'pending',
-                    submittedBy: auth.currentUser.uid,
-                    submittedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                    reviewedAt: null,
-                    reviewedBy: null,
-                    data: {
-                        name_no: categoryName,
-                        name_en: null,
-                        emoji: '📦'
-                    }
+                await fetch('/api/collections/pending_approvals/records', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        type: 'category',
+                        status: 'pending',
+                        data: JSON.stringify({ name_no: categoryName, name_en: null, emoji: '📦' })
+                    })
                 });
-                console.log('Category sent for approval:', categoryName);
+                console.log('✅ Category sent for approval:', categoryName);
             } catch (error) {
                 console.error('Error submitting category:', error);
             }
@@ -6254,11 +6228,10 @@
                 const countText = itemCount === 0 ? 'Tom liste' : `${itemCount} vare${itemCount !== 1 ? 'r' : ''}`;
                 return `
                     <div class="list-card-item${isActive ? ' active' : ''}" data-list-id="${listId}" role="button" tabindex="0">
-                        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px;">
-                            <span style="font-size:20px;">${isActive ? '🛒' : '📋'}</span>
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+                            <div class="list-card-name">${list.name}</div>
                             <button class="list-card-delete" data-list-id="${listId}" aria-label="Slett ${list.name}">×</button>
                         </div>
-                        <div class="list-card-name">${list.name}</div>
                         <div class="list-card-count">${countText}</div>
                         <button class="list-card-share${isShared ? ' shared' : ''}" data-list-id="${listId}">
                             ${isShared ? shareSvgDelt : shareSvgDel}

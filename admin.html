@@ -1021,6 +1021,26 @@
             header.closest('.card').classList.toggle('expanded');
         }
 
+        function setupNavLinks() {
+            document.querySelectorAll('.nav-item[href^="#"]').forEach(link => {
+                link.addEventListener('click', e => {
+                    e.preventDefault();
+                    const target = document.querySelector(link.getAttribute('href'));
+                    if (!target) return;
+                    if (target.classList.contains('card') && !target.classList.contains('expanded')) {
+                        target.classList.add('expanded');
+                    }
+                    const contentArea = document.querySelector('.content-area');
+                    if (contentArea) {
+                        const offsetTop = target.offsetTop - contentArea.offsetTop - 16;
+                        contentArea.scrollTo({ top: offsetTop, behavior: 'smooth' });
+                    } else {
+                        target.scrollIntoView({ behavior: 'smooth' });
+                    }
+                });
+            });
+        }
+
         function showLoginScreen() {
             document.getElementById('loginScreen').style.display = 'flex';
             document.getElementById('adminPanel').style.display = 'none';
@@ -1030,6 +1050,7 @@
         function showAdminPanel() {
             document.getElementById('loginScreen').style.display = 'none';
             document.getElementById('adminPanel').style.display = 'block';
+            setupNavLinks();
         }
 
         async function signInWithPassword() {

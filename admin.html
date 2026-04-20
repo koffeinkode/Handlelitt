@@ -95,22 +95,21 @@
         /* Admin layout */
         .admin-layout {
             display: flex;
+            flex-direction: column;
             height: 100vh;
             overflow: hidden;
         }
 
-        /* Sidebar */
-        .sidebar {
-            width: 208px;
+        /* Top header */
+        .topbar {
             background: #0f172a;
+            padding: 0 20px;
+            min-height: 56px;
             display: flex;
-            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
             flex-shrink: 0;
-        }
-
-        .sidebar-brand {
-            padding: 20px;
-            border-bottom: 1px solid #1e293b;
+            gap: 12px;
         }
 
         .brand-name {
@@ -118,43 +117,73 @@
             font-weight: 700;
             color: white;
             letter-spacing: -0.5px;
+            white-space: nowrap;
         }
 
         .brand-name span { color: #818cf8; }
 
-        .brand-sub {
-            font-size: 11px;
-            color: #64748b;
-            margin-top: 2px;
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-shrink: 0;
         }
 
-        .sidebar-nav {
-            flex: 1;
-            padding: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
+        .back-link {
+            font-size: 13px;
+            color: #64748b;
+            text-decoration: none;
+            white-space: nowrap;
         }
+
+        .back-link:hover { color: #94a3b8; }
+
+        .signout-link {
+            font-size: 13px;
+            color: #94a3b8;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            padding: 0;
+        }
+
+        .signout-link:hover { color: white; }
+
+        /* Tab nav */
+        .tab-nav {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            overflow-x: auto;
+            flex-shrink: 0;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .tab-nav::-webkit-scrollbar { display: none; }
 
         .nav-item {
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding: 9px 12px;
-            border-radius: 8px;
-            color: #64748b;
-            text-decoration: none;
+            gap: 6px;
+            padding: 13px 16px;
+            color: #94a3b8;
             font-size: 13.5px;
             font-weight: 500;
-            transition: all 0.15s;
             cursor: pointer;
+            border: none;
+            background: none;
+            border-bottom: 2px solid transparent;
+            white-space: nowrap;
+            transition: all 0.15s;
+            font-family: inherit;
         }
 
-        .nav-item:hover { color: white; background: #1e293b; }
-        .nav-item.active { color: white; background: #1e293b; }
+        .nav-item:hover { color: #475569; }
+        .nav-item.active { color: #6366f1; border-bottom-color: #6366f1; }
 
         .nav-badge {
-            margin-left: auto;
             background: #f59e0b;
             color: white;
             font-size: 11px;
@@ -163,94 +192,24 @@
             border-radius: 999px;
         }
 
-        .sidebar-footer {
-            padding: 16px;
-            border-top: 1px solid #1e293b;
-        }
-
-        .admin-user {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .admin-avatar {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            background: #6366f1;
-            color: white;
-            font-size: 12px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .admin-name {
-            font-size: 12px;
-            font-weight: 600;
-            color: white;
-        }
-
-        .admin-email {
-            font-size: 11px;
-            color: #64748b;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            max-width: 130px;
-        }
-
         /* Main content */
         .main-content {
             flex: 1;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
+            overflow-y: auto;
         }
-
-        .topbar {
-            background: white;
-            border-bottom: 1px solid #e2e8f0;
-            padding: 14px 24px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-shrink: 0;
-            position: sticky;
-            top: 0;
-            z-index: 10;
-        }
-
-        .topbar-title {
-            font-size: 15px;
-            font-weight: 600;
-            color: #1e293b;
-        }
-
-        .topbar-actions {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .back-link {
-            font-size: 12px;
-            color: #94a3b8;
-            text-decoration: none;
-        }
-
-        .back-link:hover { color: #64748b; }
 
         .content-area {
-            flex: 1;
-            overflow-y: auto;
-            padding: 24px;
+            padding: 20px 16px;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 16px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 600px) {
+            .content-area { padding: 24px; }
+            .topbar { padding: 0 24px; }
         }
 
         /* Stats */
@@ -694,53 +653,29 @@
     <div id="adminPanel" style="display:none;">
         <div class="admin-layout">
 
-            <!-- Sidebar -->
-            <aside class="sidebar">
-                <div class="sidebar-brand">
-                    <div class="brand-name">handle<span>litt</span></div>
-                    <div class="brand-sub">Admin panel</div>
+            <!-- Top header -->
+            <div class="topbar">
+                <div class="brand-name">handle<span>litt</span> <span style="color:#64748b;font-weight:400;font-size:12px;">admin</span></div>
+                <div class="topbar-actions">
+                    <a href="/" class="back-link">← Til app</a>
+                    <button class="signout-link" onclick="signOut()">Logg ut</button>
                 </div>
-                <nav class="sidebar-nav">
-                    <a href="#section-stats" class="nav-item active">
-                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-                        Oversikt
-                    </a>
-                    <a href="#section-pending" class="nav-item">
-                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                        Godkjenninger
-                        <span class="nav-badge" id="navPendingCount" style="display:none;">0</span>
-                    </a>
-                    <a href="#section-items" class="nav-item">
-                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-                        Vareliste
-                    </a>
-                    <a href="#section-lists" class="nav-item">
-                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                        Aktive lister
-                    </a>
-                </nav>
-                <div class="sidebar-footer">
-                    <div class="admin-user">
-                        <div class="admin-avatar">A</div>
-                        <div>
-                            <div class="admin-name">Admin</div>
-                            <div class="admin-email" id="userEmail"></div>
-                        </div>
-                    </div>
-                </div>
-            </aside>
+            </div>
+
+            <!-- Tab nav -->
+            <nav class="tab-nav">
+                <button class="nav-item active" onclick="switchSection('oversikt')">Oversikt</button>
+                <button class="nav-item" onclick="switchSection('lister')">Aktive lister</button>
+                <button class="nav-item" onclick="switchSection('godkjenninger')">Godkjenninger <span class="nav-badge" id="navPendingCount" style="display:none;">0</span></button>
+                <button class="nav-item" onclick="switchSection('vareliste')">Vareliste</button>
+            </nav>
 
             <!-- Main content -->
             <main class="main-content">
-                <div class="topbar">
-                    <h1 class="topbar-title">Dashboard</h1>
-                    <div class="topbar-actions">
-                        <button class="btn btn-indigo" onclick="signOut()" style="font-size:12px;padding:6px 12px;">Logg ut</button>
-                        <a href="/" class="back-link">← Til app</a>
-                    </div>
-                </div>
-
                 <div class="content-area">
+
+                    <!-- Oversikt -->
+                    <div id="section-oversikt">
 
                     <!-- Stats -->
                     <div class="stats-grid" id="section-stats">
@@ -798,96 +733,83 @@
                         </div>
                     </div>
 
-                    <!-- Active lists -->
-                    <div class="card expanded" id="section-lists">
-                        <div class="card-header" onclick="toggleCard(this)">
-                            <h2 class="card-title">Aktive lister</h2>
-                            <svg class="card-chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-                        </div>
-                        <div class="card-body">
-                            <div id="sharedListsContainer"></div>
-                        </div>
+                    </div><!-- /section-oversikt -->
+
+                    <!-- Aktive lister -->
+                    <div id="section-lister" style="display:none;">
+                        <div id="sharedListsContainer"></div>
                     </div>
 
-                    <!-- Pending approvals -->
-                    <div class="card" id="section-pending" style="display:none;">
-                        <div class="card-header" onclick="toggleCard(this)">
-                            <h2 class="card-title">Ventende godkjenninger</h2>
-                            <svg class="card-chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-                        </div>
-                        <div class="card-body">
-                            <div id="pendingList"></div>
-                        </div>
+                    <!-- Godkjenninger -->
+                    <div id="section-godkjenninger" style="display:none;">
+                        <div id="pendingList"></div>
                     </div>
 
-                    <!-- Add new item -->
-                    <div class="card expanded">
-                        <div class="card-header" onclick="toggleCard(this)">
-                            <h2 class="card-title">➕ Legg til ny vare</h2>
-                            <svg class="card-chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-                        </div>
-                        <div class="card-body">
-                            <div class="add-item-grid">
-                                <div class="form-group">
-                                    <label>Varenavn (norsk):</label>
-                                    <input type="text" id="newItemName" placeholder="f.eks. potetgull" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('newItemNameEn').focus();}">
-                                </div>
-                                <div class="form-group">
-                                    <label>Varenavn (engelsk):</label>
-                                    <input type="text" id="newItemNameEn" placeholder="e.g. potato chips" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('newItemCategory').focus();}">
-                                </div>
-                                <div class="form-group">
-                                    <label>Kategori:</label>
-                                    <select id="newItemCategory" onkeydown="if(event.key==='Enter'){event.preventDefault();addNewItem();}">
-                                        <option value="">Velg kategori...</option>
-                                        <option value="Laktosefri/Glutenfri">Laktosefri/Glutenfri</option>
-                                        <option value="Frukt & Grønt">Frukt & Grønt</option>
-                                        <option value="Kjøtt & Fisk">Kjøtt & Fisk</option>
-                                        <option value="Pålegg">Pålegg</option>
-                                        <option value="Meieri & Kjøl">Meieri & Kjøl</option>
-                                        <option value="Brød & Bakervarer">Brød & Bakervarer</option>
-                                        <option value="Tørrvarelager & Hermetikk">Tørrvarelager & Hermetikk</option>
-                                        <option value="Fryste varer">Fryste varer</option>
-                                        <option value="Urter & Krydder">Urter & Krydder</option>
-                                        <option value="Drikke">Drikke</option>
-                                        <option value="Godteri & Snacks">Godteri & Snacks</option>
-                                        <option value="Husholdning & Rengjøring">Husholdning & Rengjøring</option>
-                                        <option value="Vinmonopolet">Vinmonopolet</option>
-                                        <option value="Kontorartikler">Kontorartikler</option>
-                                        <option value="Elektronikk">Elektronikk</option>
-                                        <option value="Apotek">Apotek</option>
-                                        <option value="Baby">Baby</option>
-                                        <option value="Diverse">Diverse</option>
-                                        <option value="Møbelbutikk">Møbelbutikk</option>
-                                        <option value="Skredder">Skredder</option>
-                                        <option value="Bensinstasjon">Bensinstasjon</option>
-                                    </select>
-                                </div>
+                    <!-- Vareliste -->
+                    <div id="section-vareliste" style="display:none;">
+                        <div class="card expanded">
+                            <div class="card-header" onclick="toggleCard(this)">
+                                <h2 class="card-title">➕ Legg til ny vare</h2>
+                                <svg class="card-chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
                             </div>
-                            <button class="btn btn-indigo" onclick="addNewItem()" id="addItemBtn" style="width:100%;margin-top:12px;">➕ Legg til vare</button>
+                            <div class="card-body">
+                                <div class="add-item-grid">
+                                    <div class="form-group">
+                                        <label>Varenavn (norsk):</label>
+                                        <input type="text" id="newItemName" placeholder="f.eks. potetgull" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('newItemNameEn').focus();}">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Varenavn (engelsk):</label>
+                                        <input type="text" id="newItemNameEn" placeholder="e.g. potato chips" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('newItemCategory').focus();}">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Kategori:</label>
+                                        <select id="newItemCategory" onkeydown="if(event.key==='Enter'){event.preventDefault();addNewItem();}">
+                                            <option value="">Velg kategori...</option>
+                                            <option value="Laktosefri/Glutenfri">Laktosefri/Glutenfri</option>
+                                            <option value="Frukt & Grønt">Frukt & Grønt</option>
+                                            <option value="Kjøtt & Fisk">Kjøtt & Fisk</option>
+                                            <option value="Pålegg">Pålegg</option>
+                                            <option value="Meieri & Kjøl">Meieri & Kjøl</option>
+                                            <option value="Brød & Bakervarer">Brød & Bakervarer</option>
+                                            <option value="Tørrvarelager & Hermetikk">Tørrvarelager & Hermetikk</option>
+                                            <option value="Fryste varer">Fryste varer</option>
+                                            <option value="Urter & Krydder">Urter & Krydder</option>
+                                            <option value="Drikke">Drikke</option>
+                                            <option value="Godteri & Snacks">Godteri & Snacks</option>
+                                            <option value="Husholdning & Rengjøring">Husholdning & Rengjøring</option>
+                                            <option value="Vinmonopolet">Vinmonopolet</option>
+                                            <option value="Kontorartikler">Kontorartikler</option>
+                                            <option value="Elektronikk">Elektronikk</option>
+                                            <option value="Apotek">Apotek</option>
+                                            <option value="Baby">Baby</option>
+                                            <option value="Diverse">Diverse</option>
+                                            <option value="Møbelbutikk">Møbelbutikk</option>
+                                            <option value="Skredder">Skredder</option>
+                                            <option value="Bensinstasjon">Bensinstasjon</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button class="btn btn-indigo" onclick="addNewItem()" id="addItemBtn" style="width:100%;margin-top:12px;">➕ Legg til vare</button>
+                            </div>
                         </div>
-                    </div>
 
-                    <!-- Items / Categories -->
-                    <div class="card" id="section-items">
-                        <div class="card-header" onclick="toggleCard(this)">
-                            <h2 class="card-title">Vareliste &amp; Kategorier</h2>
-                            <svg class="card-chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-                        </div>
-                        <div class="card-body">
-                            <div class="tabs">
-                                <button class="tab active" onclick="switchTab('items')">Varer</button>
-                                <button class="tab" onclick="switchTab('categories')">Kategorier</button>
-                            </div>
-                            <div id="itemsTab">
-                                <input type="text" id="searchItems" placeholder="Søk etter varer...">
-                                <div id="itemsList" class="item-list"></div>
-                            </div>
-                            <div id="categoriesTab" style="display:none;">
-                                <div id="categoriesList" class="item-list"></div>
+                        <div class="card expanded" style="margin-top:0;">
+                            <div class="card-body" style="border-top:none;">
+                                <div class="tabs">
+                                    <button class="tab active" onclick="switchTab('items')">Varer</button>
+                                    <button class="tab" onclick="switchTab('categories')">Kategorier</button>
+                                </div>
+                                <div id="itemsTab">
+                                    <input type="text" id="searchItems" placeholder="Søk etter varer...">
+                                    <div id="itemsList" class="item-list"></div>
+                                </div>
+                                <div id="categoriesTab" style="display:none;">
+                                    <div id="categoriesList" class="item-list"></div>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    </div><!-- /section-vareliste -->
 
                 </div>
             </main>
@@ -1021,24 +943,22 @@
             header.closest('.card').classList.toggle('expanded');
         }
 
-        function setupNavLinks() {
-            document.querySelectorAll('.nav-item[href^="#"]').forEach(link => {
-                link.addEventListener('click', e => {
-                    e.preventDefault();
-                    const target = document.querySelector(link.getAttribute('href'));
-                    if (!target) return;
-                    if (target.classList.contains('card') && !target.classList.contains('expanded')) {
-                        target.classList.add('expanded');
-                    }
-                    const contentArea = document.querySelector('.content-area');
-                    if (contentArea) {
-                        const offsetTop = target.offsetTop - contentArea.offsetTop - 16;
-                        contentArea.scrollTo({ top: offsetTop, behavior: 'smooth' });
-                    } else {
-                        target.scrollIntoView({ behavior: 'smooth' });
-                    }
-                });
+        let currentSection = 'oversikt';
+
+        function switchSection(name) {
+            const sections = ['oversikt', 'lister', 'godkjenninger', 'vareliste'];
+            sections.forEach(s => {
+                document.getElementById('section-' + s).style.display = s === name ? '' : 'none';
             });
+            document.querySelectorAll('.nav-item').forEach((btn, i) => {
+                btn.classList.toggle('active', sections[i] === name);
+            });
+            document.querySelector('.main-content').scrollTo(0, 0);
+            currentSection = name;
+        }
+
+        function setupNavLinks() {
+            // nav handled by switchSection — kept for compat
         }
 
         function showLoginScreen() {
@@ -1127,7 +1047,7 @@
 
         async function loadSharedLists() {
             try {
-                const res = await api('/api/collections/shared_lists/records?perPage=200');
+                const res = await api('/api/collections/shared_lists/records?perPage=200&fields=*,created,updated');
                 renderSharedLists(res.items || []);
             } catch (err) {
                 console.error('loadSharedLists error:', err);
@@ -1142,29 +1062,57 @@
             }
             container.innerHTML = lists.map(list => {
                 const shareCode = list.shareCode || list.id;
-                const created = list.created ? new Date(list.created) : null;
-                let timeAlive = 'Ukjent alder';
+                const listName = list.name || '(uten navn)';
+                const rawCreated = list.created || list.participants?.[0]?.joinedAt;
+                const created = rawCreated ? new Date(rawCreated) : null;
+                const createdStr = created ? created.toLocaleDateString('nb-NO', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Ukjent';
+                let timeAlive = '';
                 if (created) {
-                    const diffH = Math.floor((Date.now() - created) / 3600000);
+                    const diffMs = Date.now() - created;
+                    const diffM = Math.floor(diffMs / 60000);
+                    const diffH = Math.floor(diffM / 60);
                     const diffD = Math.floor(diffH / 24);
-                    timeAlive = diffD > 0 ? `${diffD} dag${diffD === 1 ? '' : 'er'}` : `${diffH} time${diffH === 1 ? '' : 'r'}`;
+                    if (diffD > 0) timeAlive = `${diffD} dag${diffD === 1 ? '' : 'er'}, ${diffH % 24} t`;
+                    else if (diffH > 0) timeAlive = `${diffH} time${diffH === 1 ? '' : 'r'}, ${diffM % 60} min`;
+                    else timeAlive = `${diffM} min`;
                 }
                 const items = list.items || {};
                 const total = typeof items === 'object' ? Object.keys(items).length : 0;
                 const checked = typeof items === 'object' ? Object.values(items).filter(i => i && i.checked).length : 0;
+                const participants = list.participants || [];
+                const isActive = list.isActive !== false;
                 return `
-                    <div style="background:white;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin-bottom:16px;">
-                        <div style="display:flex;justify-content:space-between;align-items:start;">
-                            <div>
-                                <h3 style="margin:0 0 8px 0;font-size:17px;font-weight:600;">${shareCode}</h3>
-                                <p style="margin:0;color:#94a3b8;font-size:14px;">Aktiv i ${timeAlive}</p>
-                                <p style="margin:4px 0 0;color:#94a3b8;font-size:14px;">${total} vare${total === 1 ? '' : 'r'}${total > 0 ? ` (${checked} sjekket av)` : ''}</p>
+                    <div style="background:white;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin-bottom:16px;${!isActive ? 'opacity:0.6;' : ''}">
+                        <div style="display:flex;justify-content:space-between;align-items:start;gap:12px;">
+                            <div style="flex:1;min-width:0;">
+                                <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                                    <h3 style="margin:0;font-size:17px;font-weight:600;">${listName}</h3>
+                                    ${!isActive ? '<span style="font-size:11px;font-weight:600;color:#ef4444;background:#fef2f2;border:1px solid #fecaca;padding:2px 7px;border-radius:20px;">DEAKTIVERT</span>' : ''}
+                                </div>
+                                <p style="margin:0 0 6px;color:#94a3b8;font-size:13px;font-family:monospace;">${shareCode}</p>
+                                <p style="margin:0;color:#94a3b8;font-size:13px;">Opprettet: ${createdStr}${timeAlive ? ` · ${timeAlive} siden` : ''}</p>
+                                <p style="margin:4px 0 0;color:#94a3b8;font-size:13px;">${total} vare${total === 1 ? '' : 'r'}${total > 0 ? ` (${checked} sjekket av)` : ''} · ${participants.length} deltaker${participants.length === 1 ? '' : 'e'}</p>
                             </div>
-                            <button onclick="deleteList('${list.id}', ${jsq(shareCode)})" style="padding:8px 16px;background:#fef2f2;color:#ef4444;border:1px solid #fecaca;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;">Slett</button>
+                            <div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0;">
+                                <button onclick="toggleListActive('${list.id}', ${isActive})" style="padding:8px 16px;background:${isActive ? '#f0fdf4' : '#f0fdf4'};color:${isActive ? '#16a34a' : '#16a34a'};border:1px solid ${isActive ? '#bbf7d0' : '#bbf7d0'};border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;">${isActive ? 'Deaktiver' : 'Aktiver'}</button>
+                                <button onclick="deleteList('${list.id}', ${jsq(listName)})" style="padding:8px 16px;background:#fef2f2;color:#ef4444;border:1px solid #fecaca;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;">Slett</button>
+                            </div>
                         </div>
                     </div>
                 `;
             }).join('');
+        }
+
+        async function toggleListActive(listId, currentlyActive) {
+            try {
+                await api(`/api/collections/shared_lists/records/${listId}`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ isActive: !currentlyActive })
+                });
+                loadSharedLists();
+            } catch (err) {
+                alert('Feil: ' + err.message);
+            }
         }
 
         async function deleteList(listId, shareCode) {
@@ -1196,10 +1144,6 @@
 
         function renderPendingApprovals(approvals) {
             const container = document.getElementById('pendingList');
-            const section = document.getElementById('section-pending');
-            if (approvals.length === 0) { section.style.display = 'none'; return; }
-            section.style.display = 'block';
-            section.classList.add('expanded');
 
             approvals.forEach(a => {
                 if (!savedApprovalSelections[a.id]) {

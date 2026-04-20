@@ -3086,7 +3086,7 @@
                                         if (e.action === 'delete') callback({ exists: false });
                                         else callback({ exists: true, id: e.record.id, data: () => e.record });
                                     }
-                                }).then(fn => { unsub = fn; }).catch(err => errCallback?.(err));
+                                }).then(fn => { unsub = fn; }).catch(err => console.warn('PB subscribe:', err));
                                 return function() { cancelled = true; if (unsub) unsub(); };
                             }
                         };
@@ -5171,9 +5171,8 @@
                     submitItemForApproval(cleanInput, match.category);
                 }
             } else {
-                // No match at all - add to list and send to admin for approval
+                // No match - add locally, submit for approval only when user suggests a category
                 addItemToList(cleanInput, 'Ukjent', note);
-                submitItemForApproval(cleanInput, 'Ukjent');
             }
         }
 
@@ -5461,6 +5460,7 @@
         }
 
         async function submitItemForApproval(itemName, categoryName) {
+            if (!categoryName || categoryName === 'Ukjent') return;
             try {
                 await fetch('/api/collections/pending_approvals/records', {
                     method: 'POST',
@@ -7065,6 +7065,21 @@
                         return;
                     }
 
+                    // Sjekk isActive — vis banner for gjester når deaktivert
+                    const isActive = data.isActive !== false;
+                    const existingBanner = document.getElementById('listDeactivatedBanner');
+                    if (!isActive && !isOwner) {
+                        if (localListId === activeListId && !existingBanner) {
+                            const banner = document.createElement('div');
+                            banner.id = 'listDeactivatedBanner';
+                            banner.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#dc2626;color:white;text-align:center;padding:10px 16px;font-size:14px;font-weight:600;z-index:9999;';
+                            banner.textContent = 'Listen er midlertidig pauset av listesjef';
+                            document.body.prepend(banner);
+                        }
+                    } else {
+                        if (existingBanner) existingBanner.remove();
+                    }
+
                     lists[localListId].items = data.items || [];
                     lists[localListId].name = data.name || lists[localListId].name;
 
@@ -7834,77 +7849,92 @@
 
             // Vis relevant innhold i del-seksjonen
             if (activeListObj && activeListObj.sharedListId) {
-                // Hvis allerede delt, hent og vis eksisterende info
-                await loadCollaborateSharingInfo(activeListObj.sharedListId);
+                // Sjekk at posten faktisk finnes i PocketBase
+                const checkRes = await fetch(`/api/collections/shared_lists/records/${activeListObj.sharedListId}`);
+                if (checkRes.ok) {
+                    await loadCollaborateSharingInfo(activeListObj.sharedListId);
+                } else {
+                    // Ugyldig/gammel ID — nullstill og opprett ny
+                    console.log('⚠️ sharedListId ikke funnet, oppretter ny');
+                    activeListObj.sharedListId = null;
+                    saveListsToStorage();
+                    await createSharedList();
+                }
             } else {
-                // Ikke delt ennå - del automatisk (også tomme lister)
-                console.log('📋 Not shared yet - creating share automatically (empty list allowed)');
                 await createSharedList();
             }
         }
 
         async function loadCollaborateSharingInfo(listId) {
             const isOwner = localStorage.getItem('listOwnership_' + listId) === 'true';
-            console.log('Loading sharing info for listId:', listId, 'isOwner:', isOwner);
 
-            // Stopp eventuell eksisterende listener
             if (collaborateModalListener) {
                 collaborateModalListener();
                 collaborateModalListener = null;
             }
 
-            // Timeout for å fange opp når lasting henger
-            let loadingTimeout = setTimeout(() => {
-                console.error('Loading timeout - showing error state');
-                showShareLoadError(listId);
-            }, 5000);
-
             try {
-                // Bruk onSnapshot for sanntidsoppdateringer
-                collaborateModalListener = db.collection('sharedLists').doc(listId).onSnapshot((doc) => {
-                    clearTimeout(loadingTimeout);
+                const r = await fetch(`/api/collections/shared_lists/records/${listId}`);
+                if (!r.ok) { showShareLoadError(listId); return; }
+                const data = await r.json();
+                const shareCode = data.shareCode;
+                const isActive = data.isActive !== false;
 
-                    if (doc.exists) {
-                        const data = doc.data();
-                        const shareCode = data.shareCode;
-                        const isActive = data.isActive !== false;
+                document.getElementById('shareLoadingState').style.display = 'none';
+                document.getElementById('shareCodeDisplay').value = shareCode;
+                document.getElementById('shareEmptyState').style.display = 'none';
+                document.getElementById('shareActiveState').style.display = 'block';
+                document.getElementById('shareCodeSection').style.display = 'block';
+                document.getElementById('createShareBtn').style.display = 'none';
 
-                        console.log('Live update - share code:', shareCode, 'isActive:', isActive);
+                if (isOwner) {
+                    loadCollaborateAdminControls(listId, isActive, data.participants);
+                    document.getElementById('participantView').style.display = 'none';
+                } else {
+                    document.getElementById('shareAdminControls').style.display = 'none';
+                    document.getElementById('participantView').style.display = 'block';
+                    loadParticipantView(data.participants);
+                }
 
-                        // Vis delekode
-                        document.getElementById('shareLoadingState').style.display = 'none';
-                        document.getElementById('shareCodeDisplay').value = shareCode;
-                        document.getElementById('shareEmptyState').style.display = 'none';
-                        document.getElementById('shareActiveState').style.display = 'block';
-                        document.getElementById('shareCodeSection').style.display = 'block';
-                        document.getElementById('createShareBtn').style.display = 'none';
-
-                        // QR-kode genereres når brukeren åpner QR-seksjonen (accordion)
-
-                        // Hvis eier, vis admin-kontroller
-                        if (isOwner) {
-                            loadCollaborateAdminControls(listId, isActive, data.participants);
-                            document.getElementById('participantView').style.display = 'none';
-                        } else {
-                            // Deltaker - vis deltakerliste og meld ut-knapp
-                            document.getElementById('shareAdminControls').style.display = 'none';
-                            document.getElementById('participantView').style.display = 'block';
-                            loadParticipantView(data.participants);
-                        }
-                    } else {
-                        console.error('Shared list document not found');
-                        showShareLoadError(listId);
-                    }
-                }, (error) => {
-                    clearTimeout(loadingTimeout);
-                    console.error('Error loading sharing info:', error);
-                    showShareLoadError(listId);
-                });
+                // Sanntidsoppdateringer via PocketBase subscribe (valgfritt, feiler stille)
+                collaborateModalListener = (() => {
+                    let unsub = null;
+                    pb.collection('shared_lists').subscribe(listId, (e) => {
+                        if (e.action === 'delete') { showShareLoadError(listId); return; }
+                        const d = e.record;
+                        document.getElementById('shareCodeDisplay').value = d.shareCode;
+                        if (isOwner) loadCollaborateAdminControls(listId, d.isActive !== false, d.participants);
+                        else loadParticipantView(d.participants);
+                    }).then(fn => { unsub = fn; }).catch(() => {});
+                    return () => { if (unsub) unsub(); };
+                })();
             } catch (error) {
-                clearTimeout(loadingTimeout);
-                console.error('Error setting up listener:', error);
+                console.error('loadCollaborateSharingInfo error:', error);
                 showShareLoadError(listId);
             }
+        }
+
+        function showCollaborateShareCode(listId, shareCode, isActive, participants) {
+            document.getElementById('shareLoadingState').style.display = 'none';
+            document.getElementById('shareEmptyState').style.display = 'none';
+            document.getElementById('shareActiveState').style.display = 'block';
+            document.getElementById('shareCodeSection').style.display = 'block';
+            document.getElementById('createShareBtn').style.display = 'none';
+            document.getElementById('shareCodeDisplay').value = shareCode;
+
+            loadCollaborateAdminControls(listId, isActive, participants);
+            document.getElementById('participantView').style.display = 'none';
+
+            collaborateModalListener = (() => {
+                let unsub = null;
+                pb.collection('shared_lists').subscribe(listId, (e) => {
+                    if (e.action === 'delete') { showShareLoadError(listId); return; }
+                    const d = e.record;
+                    document.getElementById('shareCodeDisplay').value = d.shareCode;
+                    loadCollaborateAdminControls(listId, d.isActive !== false, d.participants);
+                }).then(fn => { unsub = fn; }).catch(() => {});
+                return () => { if (unsub) unsub(); };
+            })();
         }
 
         function showShareLoadError(listId) {
@@ -7976,7 +8006,7 @@
             const participantsList = document.getElementById('collaborateParticipantsList');
             if (participants && participants.length > 0) {
                 participantsList.innerHTML = participants.map((p, idx) => {
-                    const joinedDate = p.joinedAt ? new Date(p.joinedAt.toDate()).toLocaleDateString('nb-NO') : '';
+                    const joinedDate = p.joinedAt ? new Date(p.joinedAt).toLocaleDateString('nb-NO') : '';
                     const isLast = idx === participants.length - 1;
                     const isListesjef = p.nickname === 'Listesjef';
                     const isMe = p.userId === auth.currentUser?.uid;
@@ -8021,7 +8051,7 @@
             const participantsList = document.getElementById('participantViewList');
             if (participants && participants.length > 0) {
                 participantsList.innerHTML = participants.map((p, idx) => {
-                    const joinedDate = p.joinedAt ? new Date(p.joinedAt.toDate()).toLocaleDateString('nb-NO') : '';
+                    const joinedDate = p.joinedAt ? new Date(p.joinedAt).toLocaleDateString('nb-NO') : '';
                     const isLast = idx === participants.length - 1;
 
                     return `<div style="padding: 8px 0; ${!isLast ? 'border-bottom: 1px solid rgba(0,0,0,0.04);' : ''} font-size: 13px; color: #1d1d1f;">
@@ -8387,45 +8417,36 @@
                 // Opprett Firestore-dokument
                 console.log('⏳ Creating Firestore document...');
 
-                const timeoutPromise = new Promise((_, reject) =>
-                    setTimeout(() => reject(new Error('Timeout creating document (Firestore rules may not be active yet)')), 15000)
-                );
-
-                const setPromise = listRef.set({
+                const pbRecord = await listRef.set({
                     name: activeList.name,
                     ownerId: auth.currentUser.uid,
                     items: activeList.items,
                     participants: [{
                         userId: auth.currentUser.uid,
                         nickname: 'Listesjef',
-                        joinedAt: new Date()
+                        joinedAt: new Date().toISOString()
                     }],
                     shareCode: shareCode,
-                    isActive: true,
-                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-                    updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                    expiresAt: null
+                    isActive: true
                 });
 
-                await Promise.race([setPromise, timeoutPromise]);
-
-                console.log('✅ Firestore document created successfully!');
+                const realId = pbRecord.id;
 
                 // Lagre i lists og localStorage
-                lists[activeListId].sharedListId = listRef.id;
+                lists[activeListId].sharedListId = realId;
                 saveListsToStorage();
                 localStorage.setItem('userNickname', 'Listesjef');
-                localStorage.setItem('listOwnership_' + listRef.id, 'true');
+                localStorage.setItem('listOwnership_' + realId, 'true');
 
                 // Sett opp listener
-                setupSharedListListener(listRef.id, activeListId);
+                setupSharedListListener(realId, activeListId);
 
                 // Oppdater UI
                 renderTabs();
                 updateUI();
 
-                // Last inn deling-info i modalen
-                await loadCollaborateSharingInfo(listRef.id, 'Listesjef');
+                // Vis delekode direkte fra response — ingen ekstra fetch nødvendig
+                showCollaborateShareCode(realId, shareCode, pbRecord.isActive !== false, pbRecord.participants || []);
 
                 showToast('Liste delt!');
             } catch (error) {
@@ -8883,12 +8904,10 @@
             }
 
             try {
-                const oldCategory = item.category;
-
                 // Update item category locally
                 item.category = category;
 
-                // Send to admin for approval with suggested category
+                // Send for approval with the suggested category
                 await submitItemForApproval(item.name, category);
 
                 saveToStorage();

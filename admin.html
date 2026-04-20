@@ -728,7 +728,6 @@
                             <div class="btn-row">
                                 <button class="btn btn-secondary" onclick="checkDuplicates()">🔍 Sjekk duplikater</button>
                                 <button class="btn btn-secondary" onclick="exportDatabase()" id="exportBtn">📥 Eksporter DB</button>
-                                <button class="btn btn-danger" onclick="deleteAllLists()">Slett alle lister</button>
                             </div>
                         </div>
                     </div>
@@ -738,6 +737,9 @@
                     <!-- Aktive lister -->
                     <div id="section-lister" style="display:none;">
                         <div id="sharedListsContainer"></div>
+                        <div style="margin-top:12px;">
+                            <button class="btn btn-danger" onclick="deleteAllLists()" style="width:100%;">🗑️ Slett alle lister</button>
+                        </div>
                     </div>
 
                     <!-- Godkjenninger -->
@@ -955,6 +957,22 @@
             });
             document.querySelector('.main-content').scrollTo(0, 0);
             currentSection = name;
+            if (name === 'godkjenninger') refreshPendingApprovals();
+            else if (name === 'lister') loadSharedLists();
+        }
+
+        async function refreshPendingApprovals() {
+            try {
+                const pendingRes = await api('/api/collections/pending_approvals/records?perPage=200&filter=(status%3D%27pending%27)');
+                pendingApprovals = pendingRes.items || [];
+                const count = pendingApprovals.length;
+                document.getElementById('pendingCount').textContent = count;
+                const badge = document.getElementById('navPendingCount');
+                if (badge) { badge.textContent = count; badge.style.display = count > 0 ? 'inline-flex' : 'none'; }
+                renderPendingApprovals(pendingApprovals);
+            } catch (err) {
+                console.error('refreshPendingApprovals error:', err);
+            }
         }
 
         function setupNavLinks() {
@@ -988,6 +1006,8 @@
                 token = data.token;
                 sessionStorage.setItem('pb_token', token);
                 showAdminPanel();
+                await ensureSettingsCollection();
+                await loadGlobalSettings();
                 loadData();
             } catch (err) {
                 showLoginError('Tilkoblingsfeil: ' + err.message);
@@ -1144,6 +1164,29 @@
 
         function renderPendingApprovals(approvals) {
             const container = document.getElementById('pendingList');
+
+            // Dedup: for samme navn, behold beste kategori (ikke-Ukjent vinner), avvis resten stille
+            const seen = {};
+            const toReject = [];
+            approvals.forEach(a => {
+                const d = typeof a.data === 'string' ? JSON.parse(a.data) : (a.data || {});
+                const key = (d.name_no || '').toLowerCase() + '|' + a.type;
+                if (seen[key]) {
+                    const existD = typeof seen[key].data === 'string' ? JSON.parse(seen[key].data) : (seen[key].data || {});
+                    if (existD.category === 'Ukjent' && d.category !== 'Ukjent') {
+                        toReject.push(seen[key].id);
+                        seen[key] = a;
+                    } else {
+                        toReject.push(a.id);
+                    }
+                } else {
+                    seen[key] = a;
+                }
+            });
+            toReject.forEach(id => {
+                api(`/api/collections/pending_approvals/records/${id}`, { method: 'PATCH', body: JSON.stringify({ status: 'rejected' }) }).catch(() => {});
+            });
+            approvals = Object.values(seen);
 
             approvals.forEach(a => {
                 if (!savedApprovalSelections[a.id]) {
@@ -1549,10 +1592,56 @@
             if (btn) btn.textContent = `🌐 Språkvalg: ${enabled ? '✅' : '❌'}`;
         }
 
-        function togglePregnancyWarning() {
-            const current = localStorage.getItem('hl_pregnancyMode') === 'true';
-            localStorage.setItem('hl_pregnancyMode', !current);
+        async function ensureSettingsCollection() {
+            try {
+                const check = await fetch(PB + '/api/collections/settings', { headers: { 'Authorization': 'Bearer ' + token } });
+                if (check.ok) return;
+                await fetch(PB + '/api/collections', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({
+                        name: 'settings', type: 'base',
+                        fields: [{ name: 'key', type: 'text', required: true }, { name: 'value', type: 'text' }],
+                        listRule: '', viewRule: '', createRule: null, updateRule: null, deleteRule: null
+                    })
+                });
+            } catch (e) {}
+        }
+
+        async function loadGlobalSettings() {
+            try {
+                const r = await fetch(PB + '/api/collections/settings/records?filter=' + encodeURIComponent('key="pregnancyMode"'));
+                if (!r.ok) return;
+                const d = await r.json();
+                const val = d.items?.[0]?.value === 'true';
+                localStorage.setItem('hl_pregnancyMode', val);
+            } catch (e) {}
             updatePregnancyToggleButton();
+        }
+
+        async function togglePregnancyWarning() {
+            const current = localStorage.getItem('hl_pregnancyMode') === 'true';
+            const next = !current;
+            localStorage.setItem('hl_pregnancyMode', next);
+            updatePregnancyToggleButton();
+            try {
+                const r = await fetch(PB + '/api/collections/settings/records?filter=' + encodeURIComponent('key="pregnancyMode"'), { headers: { 'Authorization': 'Bearer ' + token } });
+                const d = await r.json();
+                const existing = d.items?.[0];
+                if (existing) {
+                    await fetch(PB + '/api/collections/settings/records/' + existing.id, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                        body: JSON.stringify({ value: String(next) })
+                    });
+                } else {
+                    await fetch(PB + '/api/collections/settings/records', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                        body: JSON.stringify({ key: 'pregnancyMode', value: String(next) })
+                    });
+                }
+            } catch (e) {}
         }
 
         function updatePregnancyToggleButton() {

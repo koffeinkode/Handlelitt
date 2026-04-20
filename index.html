@@ -98,10 +98,10 @@
             padding: 8px;
             border: none;
             background: none;
-            font-size: 18px;
+            font-size: 24px;
             cursor: pointer;
             transition: opacity 0.15s ease;
-            opacity: 0.45;
+            opacity: 0.55;
             min-width: auto;
             line-height: 1;
             color: inherit;
@@ -316,12 +316,10 @@
         .list-card-item {
             background: white;
             border: 2px solid transparent;
-            border-radius: 14px;
+            border-radius: 16px;
             padding: 10px 12px;
             cursor: pointer;
             box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-            display: flex;
-            flex-direction: column;
             position: relative;
             transition: box-shadow 0.15s;
         }
@@ -330,6 +328,12 @@
             background: #fffbf5;
             box-shadow: 0 0 0 3px rgba(217,119,6,0.1), 0 2px 8px rgba(0,0,0,0.08);
         }
+        .list-card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: flex-end;
+            margin-bottom: 4px;
+        }
         .list-card-name {
             font-size: 14px;
             font-weight: 700;
@@ -337,18 +341,17 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            flex: 1;
-            min-width: 0;
+            margin-bottom: 4px;
         }
         .list-card-count {
             font-size: 11px;
             color: #a8a29e;
-            margin-bottom: 8px;
         }
         .list-card-share {
             display: flex;
             align-items: center;
             gap: 5px;
+            margin-top: 10px;
             padding: 5px 9px;
             background: rgba(217,119,6,0.08);
             border: 1px solid rgba(217,119,6,0.2);
@@ -1663,6 +1666,70 @@
             border-top: 1px solid rgba(0,0,0,0.06);
         }
 
+        /* Collaborate modal — bottom sheet */
+        #collaborateModal.active {
+            align-items: flex-end;
+            padding: 0;
+            overflow: hidden;
+        }
+        #collaborateModal .modal-content {
+            border-radius: 20px 20px 0 0;
+            padding: 0;
+            max-height: 88vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        #qrcode { max-width: 200px; max-height: 200px; margin: 0 auto; overflow: hidden; }
+        #qrcode canvas, #qrcode img { max-width: 200px !important; max-height: 200px !important; }
+        .sheet-handle {
+            width: 36px;
+            height: 4px;
+            background: #e2ddd8;
+            border-radius: 2px;
+            margin: 12px auto 0;
+        }
+        .share-grid-card {
+            background: #f8f7f5;
+            border: 1.5px solid #e8e6e1;
+            border-radius: 16px;
+            padding: 14px;
+            cursor: pointer;
+            text-align: center;
+            transition: border-color 0.15s, opacity 0.15s;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .share-grid-card.primary {
+            background: #fffbf2;
+            border-color: #d97706;
+        }
+        .share-grid-card:active { opacity: 0.65; }
+
+        .share-toggle-track {
+            width: 42px; height: 24px; border-radius: 12px;
+            background: #94a3b8; position: relative;
+            transition: background 0.2s; flex-shrink: 0; cursor: pointer;
+        }
+        .share-toggle-track.on { background: #16a34a; }
+        .share-toggle-thumb {
+            position: absolute; width: 18px; height: 18px;
+            background: white; border-radius: 50%; top: 3px; left: 3px;
+            transition: left 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        .share-toggle-track.on .share-toggle-thumb { left: 21px; }
+
+        .share-avatars { display: flex; margin-right: 10px; }
+        .share-av {
+            width: 32px; height: 32px; border-radius: 50%;
+            border: 2.5px solid white; display: flex; align-items: center;
+            justify-content: center; font-size: 12px; font-weight: 700;
+            flex-shrink: 0;
+        }
+        .share-av:not(:first-child) { margin-left: -8px; }
+        .share-av-owner { background: #fef3c7; color: #92400e; }
+        .share-av-guest { background: #dbeafe; color: #1d4ed8; }
+        .share-av-more { background: #f1ede8; color: #94a3b8; font-size: 14px; font-weight: 400; }
+
         .email-chip {
             display: inline-flex;
             align-items: center;
@@ -2561,7 +2628,7 @@
     <div class="container">
         <header>
             <div style="display: flex; align-items: center; gap: 10px;">
-                <img src="Grafikk/handlelitt-logo-clean.png" alt="Handlelitt" id="app-title" style="height: 28px; cursor: pointer; user-select: none;">
+                <img src="Grafikk/handlelitt-logo-clean.png" alt="Handlelitt" id="app-title" style="height: 36px; cursor: pointer; user-select: none;">
             </div>
             <div style="position: relative; display: flex; align-items: center; gap: 6px;">
                 <button class="burger-menu-btn" id="collaborateBtn" onclick="showCollaborateModal()" aria-label="Del liste" title="Del liste" style="display: none; align-items: center; justify-content: center;">
@@ -2668,113 +2735,112 @@
     <!-- Collaborate Modal (Del/Bli med) -->
     <div class="modal" id="collaborateModal">
         <div class="modal-content">
+            <div class="sheet-handle"></div>
             <button class="modal-close" onclick="closeCollaborateModal()">×</button>
-            <h2 class="modal-header" id="collaborateModalTitle">Del liste</h2>
 
-            <!-- Del-seksjon -->
-            <div id="shareSection">
-                <!-- Loading state -->
-                <div id="shareLoadingState" style="display: none; text-align: center; padding: 32px 16px; color: #86868b; font-size: 14px;">
-                    <div style="margin-bottom: 10px; font-size: 22px;">⏳</div>
-                    Kobler til...
+            <!-- Loading state -->
+            <div id="shareLoadingState" style="display:none;text-align:center;padding:40px 24px 48px;">
+                <div style="font-size:24px;margin-bottom:10px;">⏳</div>
+                <div style="color:#64748b;font-size:14px;">Kobler til...</div>
+            </div>
+
+            <!-- Empty / error state -->
+            <div id="shareEmptyState" style="display:none;padding:20px 24px 36px;"></div>
+
+            <!-- Active state -->
+            <div id="shareActiveState" style="display:none;padding-bottom:8px;">
+
+                <!-- Hero header -->
+                <div style="padding:20px 24px 0;">
+                    <div style="display:inline-flex;align-items:center;gap:6px;background:#fef3c7;color:#92400e;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;margin-bottom:12px;">🤝 Delt handleliste</div>
+                    <h2 id="collaborateModalTitle" style="font-size:20px;font-weight:700;color:#1e293b;line-height:1.2;margin-bottom:8px;">Inviter noen til å handle med deg</h2>
+                    <p style="font-size:13px;color:#64748b;line-height:1.5;margin:0;">Alle med koden ser varene i sanntid og kan huke av — ingen app, ingen konto.</p>
+                    <div id="shareListChip" style="display:inline-flex;align-items:center;gap:6px;background:#f1ede8;border-radius:20px;padding:5px 12px;font-size:12px;font-weight:600;color:#475569;margin-top:12px;">🛒 Laster...</div>
                 </div>
 
-                <!-- Empty state (ingen varer) -->
-                <div id="shareEmptyState" style="display: none; padding: 14px; background: rgba(0,0,0,0.02); border: 1px solid rgba(0,0,0,0.06); border-radius: 8px;">
-                    <p style="margin: 0; color: #86868b; font-size: 13px;" id="shareEmptyMsg">Legg til minst én vare i listen før du kan dele den.</p>
+                <!-- Create share button (hidden once already shared) -->
+                <div style="padding:16px 24px 0;">
+                    <button id="createShareBtn" onclick="createSharedList()" style="display:none;width:100%;padding:13px;background:#d97706;color:white;border:none;border-radius:12px;font-weight:600;font-size:14px;cursor:pointer;font-family:inherit;">📤 Del liste nå</button>
                 </div>
 
-                <!-- Active state (har varer eller allerede delt) -->
-                <div id="shareActiveState" style="display: none;">
-                    <!-- Accordion for delingsalternativer -->
-                    <div id="shareCodeSection" class="share-accordion">
+                <!-- Share code section (shown once shared) -->
+                <div id="shareCodeSection" style="display:none;">
 
-                        <!-- 1. Del kode (åpen som standard) -->
-                        <div class="accordion-item">
-                            <button class="accordion-header active" onclick="toggleAccordion(this)">
-                                <span>📋 Del handleliste-kode</span>
-                                <span class="accordion-arrow">▼</span>
-                            </button>
-                            <div class="accordion-content" style="display: block;">
-                                <input type="text" id="shareCodeDisplay" readonly style="width: 100%; padding: 10px 12px; border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; font-family: monospace; font-size: 15px; background: rgba(0,0,0,0.03); text-align: center; letter-spacing: 1px; font-weight: 600; color: #1d1d1f; box-sizing: border-box;">
-                                <button class="btn-primary" onclick="copyCollaborateLink()" style="margin-top: 8px; width: 100%; font-size: 14px; padding: 10px;" id="copyLinkBtn">
-                                    <span id="copyLinkBtnLabel">Del link</span>
-                                </button>
-                            </div>
+                    <!-- Hidden input — keeps existing JS working (.value get/set) -->
+                    <input type="hidden" id="shareCodeDisplay">
+
+                    <!-- 2×2 share grid -->
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 24px 0;">
+                        <div class="share-grid-card primary" onclick="copyShareCode()">
+                            <div style="font-size:24px;margin-bottom:6px;">💬</div>
+                            <div style="font-size:12px;font-weight:700;color:#92400e;">Del kode</div>
+                            <div id="shareCodeBadge" style="display:inline-block;background:rgba(217,119,6,0.12);color:#92400e;font-family:monospace;font-size:11px;font-weight:700;letter-spacing:1.5px;padding:2px 8px;border-radius:6px;margin-top:4px;">—</div>
                         </div>
+                        <div class="share-grid-card" id="copyLinkBtn" onclick="copyCollaborateLink()">
+                            <div style="font-size:24px;margin-bottom:6px;">🔗</div>
+                            <div style="font-size:12px;font-weight:700;color:#1e293b;">Kopier link</div>
+                            <div style="font-size:11px;color:#94a3b8;margin-top:3px;line-height:1.3;">Send i meldingsapp</div>
+                        </div>
+                        <div class="share-grid-card" onclick="toggleShareExpand('qrExpanded')">
+                            <div style="font-size:24px;margin-bottom:6px;">📱</div>
+                            <div style="font-size:12px;font-weight:700;color:#1e293b;">QR-kode</div>
+                            <div style="font-size:11px;color:#94a3b8;margin-top:3px;line-height:1.3;">Scan med kamera</div>
+                        </div>
+                        <div class="share-grid-card" onclick="toggleShareExpand('emailExpanded')">
+                            <div style="font-size:24px;margin-bottom:6px;">📧</div>
+                            <div style="font-size:12px;font-weight:700;color:#1e293b;">Send e-post</div>
+                            <div style="font-size:11px;color:#94a3b8;margin-top:3px;line-height:1.3;">Med instruksjoner</div>
+                        </div>
+                    </div>
 
-                        <!-- 2. Del QR (lukket som standard) -->
-                        <div class="accordion-item">
-                            <button class="accordion-header" onclick="toggleAccordion(this)">
-                                <span>📱 Del QR <span style="font-weight: 400; color: #86868b;">(for enkel felleshandling)</span></span>
-                                <span class="accordion-arrow">▶</span>
-                            </button>
-                            <div class="accordion-content" style="display: none;">
-                                <div style="display: flex; justify-content: center; padding: 12px 0;">
-                                    <div id="qrcode"></div>
+                    <!-- QR expanded panel -->
+                    <div id="qrExpanded" style="display:none;padding:14px 24px 0;text-align:center;">
+                        <div id="qrcode" style="display:inline-block;"></div>
+                    </div>
+
+                    <!-- Email form expanded panel -->
+                    <div id="emailExpanded" style="display:none;padding:14px 24px 0;">
+                        <input type="text" id="emailSenderName" placeholder="Ditt navn" style="width:100%;padding:10px 12px;border:1px solid rgba(0,0,0,0.1);border-radius:8px;font-size:14px;background:white;box-sizing:border-box;margin-bottom:8px;font-family:inherit;">
+                        <div id="emailChipsContainer" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;min-height:0;"></div>
+                        <input type="text" id="emailInviteInput" placeholder="Legg til e-post (maks 10)" style="width:100%;padding:10px 12px;border:1px solid rgba(0,0,0,0.1);border-radius:8px;font-size:14px;background:white;box-sizing:border-box;margin-bottom:8px;font-family:inherit;" onkeydown="handleEmailInputKeydown(event)">
+                        <button id="emailSendBtn" onclick="sendEmailInvite()" style="width:100%;padding:10px 12px;background:#d97706;color:white;border:none;border-radius:8px;font-weight:600;cursor:pointer;font-size:14px;font-family:inherit;">Send invitasjon</button>
+                        <div id="emailInviteStatus" style="font-size:12px;margin-top:8px;display:none;"></div>
+                    </div>
+
+                    <!-- Admin view (listesjef) -->
+                    <div id="shareAdminControls" style="display:none;">
+                        <div style="padding:18px 24px 0;">
+                            <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:10px;">Koblet til nå</div>
+                            <div id="collaborateParticipantsList" style="font-size:13px;color:#64748b;">Laster...</div>
+                        </div>
+                        <div style="padding:12px 24px 0;">
+                            <div id="shareToggleSection" onclick="toggleCollaborateSharing()" style="display:flex;align-items:center;gap:12px;background:#f8f7f5;border:1.5px solid #e8e6e1;border-radius:14px;padding:13px 16px;cursor:pointer;">
+                                <span id="shareToggleIcon" style="font-size:18px;flex-shrink:0;">🔒</span>
+                                <div style="flex:1;">
+                                    <div id="shareToggleTitle" style="font-size:13px;font-weight:600;color:#1e293b;">Deling er aktiv</div>
+                                    <div style="font-size:11px;color:#94a3b8;margin-top:2px;" id="collaborateSharingStatusText">Andre kan koble seg til med koden</div>
+                                </div>
+                                <div id="collaborateToggleSwitchTrack" class="share-toggle-track on">
+                                    <div class="share-toggle-thumb"></div>
                                 </div>
                             </div>
                         </div>
-
-                        <!-- 3. Del på epost (lukket som standard) -->
-                        <div class="accordion-item">
-                            <button class="accordion-header" onclick="toggleAccordion(this)">
-                                <span>📧 Del på epost <span style="font-weight: 400; color: #86868b;">(for å varsle noen)</span></span>
-                                <span class="accordion-arrow">▶</span>
-                            </button>
-                            <div class="accordion-content" style="display: none;">
-                                <input type="text" id="emailSenderName" placeholder="Ditt navn" style="width: 100%; padding: 10px 12px; border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; font-size: 14px; background: white; box-sizing: border-box; margin-bottom: 8px;">
-                                <div id="emailChipsContainer" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; min-height: 0;"></div>
-                                <input type="text" id="emailInviteInput" placeholder="Legg til e-post (maks 10)" style="width: 100%; padding: 10px 12px; border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; font-size: 14px; background: white; box-sizing: border-box; margin-bottom: 8px;" onkeydown="handleEmailInputKeydown(event)">
-                                <button id="emailSendBtn" onclick="sendEmailInvite()" style="width: 100%; padding: 10px 12px; background: #d97706; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px; transition: background 0.3s ease;">Send invitasjon</button>
-                                <div id="emailInviteStatus" style="font-size: 12px; margin-top: 8px; display: none;"></div>
-                            </div>
+                        <div style="padding:12px 24px 36px;">
+                            <button id="collaborateDeleteListBtn" onclick="deleteCollaborateList()" style="width:100%;padding:11px;background:none;border:1.5px solid #fca5a5;border-radius:12px;color:#ef4444;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;">Avslutt deling permanent</button>
                         </div>
-
                     </div>
 
-                    <!-- Del liste-knapp (kun hvis ikke allerede delt) -->
-                    <button id="createShareBtn" class="btn-primary" onclick="createSharedList()" style="width: 100%; display: none; margin-bottom: 16px; font-size: 14px; padding: 12px;">
-                        📤 <span>Del liste nå</span>
-                    </button>
-
-                    <!-- Admin kontroller (kun for Listesjef) -->
-                    <div id="shareAdminControls" style="display: none;">
-                        <div style="margin-bottom: 12px;">
-                            <div style="font-weight: 500; margin-bottom: 6px; font-size: 12px; color: #86868b;">Aktive brukere:</div>
-                            <div id="collaborateParticipantsList" style="background: rgba(0,0,0,0.02); border: 1px solid rgba(0,0,0,0.06); border-radius: 8px; padding: 10px; max-height: 100px; overflow-y: auto;">
-                                <div style="color: #86868b; font-size: 13px;">Laster...</div>
-                            </div>
+                    <!-- Participant view (gjest) -->
+                    <div id="participantView" style="display:none;">
+                        <div style="padding:18px 24px 0;">
+                            <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:10px;">Koblet til nå</div>
+                            <div id="participantViewList" style="font-size:13px;color:#64748b;">Laster...</div>
                         </div>
-
-                        <div id="shareToggleSection" style="display: flex; gap: 10px; align-items: center; padding: 12px; background: rgba(0,0,0,0.02); border: 1px solid rgba(0,0,0,0.06); border-radius: 8px; margin-bottom: 10px;">
-                            <div style="flex: 1;">
-                                <div style="font-weight: 500; margin-bottom: 2px; font-size: 13px;">Deling aktiv</div>
-                                <div style="font-size: 11px; color: #86868b;" id="collaborateSharingStatusText">Andre kan koble seg til med koden</div>
-                            </div>
-                            <button id="collaborateToggleSharingBtn" onclick="toggleCollaborateSharing()" style="padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.8); font-weight: 500; cursor: pointer; transition: all 0.2s ease; font-size: 13px; color: #1d1d1f;">
-                                Deaktiver
-                            </button>
+                        <div style="padding:12px 24px 36px;">
+                            <button id="collaborateLeaveBtn" onclick="leaveCollaborateList()" style="width:100%;padding:11px;background:none;border:1.5px solid #fca5a5;border-radius:12px;color:#ef4444;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;">Meld ut av liste</button>
                         </div>
-
-                        <button id="collaborateDeleteListBtn" onclick="deleteCollaborateList()" style="width: 100%; padding: 10px; background: rgba(255, 59, 48, 0.1); color: #ff3b30; border: 1px solid rgba(255, 59, 48, 0.2); border-radius: 8px; cursor: pointer; font-weight: 500; margin-bottom: 10px; transition: all 0.2s ease; font-size: 13px;">
-                            Slett liste permanent
-                        </button>
                     </div>
 
-                    <!-- Deltaker-visning (for deltakere) -->
-                    <div id="participantView" style="display: none;">
-                        <div style="margin-bottom: 12px;">
-                            <div style="font-weight: 500; margin-bottom: 6px; font-size: 12px; color: #86868b;">Aktive brukere:</div>
-                            <div id="participantViewList" style="background: rgba(0,0,0,0.02); border: 1px solid rgba(0,0,0,0.06); border-radius: 8px; padding: 10px; max-height: 150px; overflow-y: auto;">
-                                <div style="color: #86868b; font-size: 13px;">Laster...</div>
-                            </div>
-                        </div>
-
-                        <button id="collaborateLeaveBtn" onclick="leaveCollaborateList()" style="width: 100%; padding: 10px; background: rgba(255, 59, 48, 0.1); color: #ff3b30; border: 1px solid rgba(255, 59, 48, 0.2); border-radius: 8px; cursor: pointer; font-weight: 500; font-size: 13px;">
-                            Meld ut av liste
-                        </button>
-                    </div>
                 </div>
             </div>
 
@@ -3866,6 +3932,20 @@
 
         let pregnancyMode = localStorage.getItem('hl_pregnancyMode') === 'true';
 
+        async function syncPregnancyMode() {
+            try {
+                const r = await fetch('/api/collections/settings/records?filter=' + encodeURIComponent('key="pregnancyMode"'));
+                if (!r.ok) return;
+                const d = await r.json();
+                const serverVal = d.items?.[0]?.value === 'true';
+                if (serverVal !== pregnancyMode) {
+                    pregnancyMode = serverVal;
+                    localStorage.setItem('hl_pregnancyMode', serverVal);
+                    renderList();
+                }
+            } catch (e) {}
+        }
+
         const PREGNANCY_UNSAFE = [
             // Rått kjøtt og spekemat
             'spekeskinke', 'spekepølse', 'spekemat', 'fenalår', 'salami', 'chorizo',
@@ -3945,6 +4025,7 @@
             migrateToMultipleLists();
             loadFromStorage();
             renderTabs();
+            syncPregnancyMode();
 
             console.log('User ID:', getUserId());
 
@@ -5164,15 +5245,13 @@
                     saveToStorage();
                 } else {
                     // NOT exact match - must get approval
-                    // Add to list with suggested category, but send for approval
                     addItemToList(cleanInput, match.category, note);
-
-                    // Send to admin for approval (don't save to learnedVariants yet)
                     submitItemForApproval(cleanInput, match.category);
                 }
             } else {
-                // No match - add locally, submit for approval only when user suggests a category
+                // No match - add to list and submit for approval with Ukjent category
                 addItemToList(cleanInput, 'Ukjent', note);
+                submitItemForApproval(cleanInput, 'Ukjent');
             }
         }
 
@@ -5460,9 +5539,8 @@
         }
 
         async function submitItemForApproval(itemName, categoryName) {
-            if (!categoryName || categoryName === 'Ukjent') return;
             try {
-                await fetch('/api/collections/pending_approvals/records', {
+                const res = await fetch('/api/collections/pending_approvals/records', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -5471,10 +5549,14 @@
                         data: JSON.stringify({ name_no: itemName, name_en: null, category: categoryName })
                     })
                 });
-                console.log('✅ Item sent for approval:', itemName);
+                if (res.ok) {
+                    const record = await res.json();
+                    return record.id;
+                }
             } catch (error) {
                 console.error('❌ Error submitting item:', error);
             }
+            return null;
         }
 
         async function submitCategoryForApproval(categoryName) {
@@ -6334,10 +6416,10 @@
                 const countText = itemCount === 0 ? 'Tom liste' : `${itemCount} vare${itemCount !== 1 ? 'r' : ''}`;
                 return `
                     <div class="list-card-item${isActive ? ' active' : ''}" data-list-id="${listId}" role="button" tabindex="0">
-                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
-                            <div class="list-card-name">${list.name}</div>
+                        <div class="list-card-top">
                             <button class="list-card-delete" data-list-id="${listId}" aria-label="Slett ${list.name}">×</button>
                         </div>
+                        <div class="list-card-name">${list.name}</div>
                         <div class="list-card-count">${countText}</div>
                         <button class="list-card-share${isShared ? ' shared' : ''}" data-list-id="${listId}">
                             ${isShared ? shareSvgDelt : shareSvgDel}
@@ -7842,6 +7924,13 @@
             // Åpne modalen først - viktig at dette skjer umiddelbart
             modal.classList.add('active');
 
+            // Oppdater list chip med listenavn og varetall
+            const chip = document.getElementById('shareListChip');
+            if (chip && activeListObj) {
+                const count = activeListObj.items ? activeListObj.items.length : 0;
+                chip.textContent = `🛒 ${activeListObj.name || 'Handleliste'} · ${count} vare${count !== 1 ? 'r' : ''}`;
+            }
+
             // Vis loading state umiddelbart
             document.getElementById('shareLoadingState').style.display = 'block';
             document.getElementById('shareEmptyState').style.display = 'none';
@@ -7881,7 +7970,7 @@
                 const isActive = data.isActive !== false;
 
                 document.getElementById('shareLoadingState').style.display = 'none';
-                document.getElementById('shareCodeDisplay').value = shareCode;
+                setShareCode(shareCode);
                 document.getElementById('shareEmptyState').style.display = 'none';
                 document.getElementById('shareActiveState').style.display = 'block';
                 document.getElementById('shareCodeSection').style.display = 'block';
@@ -7902,7 +7991,7 @@
                     pb.collection('shared_lists').subscribe(listId, (e) => {
                         if (e.action === 'delete') { showShareLoadError(listId); return; }
                         const d = e.record;
-                        document.getElementById('shareCodeDisplay').value = d.shareCode;
+                        setShareCode(d.shareCode);
                         if (isOwner) loadCollaborateAdminControls(listId, d.isActive !== false, d.participants);
                         else loadParticipantView(d.participants);
                     }).then(fn => { unsub = fn; }).catch(() => {});
@@ -7914,13 +8003,43 @@
             }
         }
 
+        function setShareCode(code) {
+            document.getElementById('shareCodeDisplay').value = code;
+            const badge = document.getElementById('shareCodeBadge');
+            if (badge) badge.textContent = code;
+        }
+
+        function copyShareCode() {
+            const code = document.getElementById('shareCodeDisplay').value;
+            if (!code) return;
+            navigator.clipboard.writeText(code).then(() => showToast('Kode kopiert!')).catch(() => {});
+        }
+
+        function toggleShareExpand(id) {
+            const panels = ['qrExpanded', 'emailExpanded'];
+            panels.forEach(pid => {
+                const el = document.getElementById(pid);
+                if (!el) return;
+                if (pid === id) {
+                    const isOpen = el.style.display !== 'none';
+                    el.style.display = isOpen ? 'none' : 'block';
+                    if (!isOpen && pid === 'qrExpanded') {
+                        const code = document.getElementById('shareCodeDisplay').value;
+                        if (code) generateQRCode(code);
+                    }
+                } else {
+                    el.style.display = 'none';
+                }
+            });
+        }
+
         function showCollaborateShareCode(listId, shareCode, isActive, participants) {
             document.getElementById('shareLoadingState').style.display = 'none';
             document.getElementById('shareEmptyState').style.display = 'none';
             document.getElementById('shareActiveState').style.display = 'block';
             document.getElementById('shareCodeSection').style.display = 'block';
             document.getElementById('createShareBtn').style.display = 'none';
-            document.getElementById('shareCodeDisplay').value = shareCode;
+            setShareCode(shareCode);
 
             loadCollaborateAdminControls(listId, isActive, participants);
             document.getElementById('participantView').style.display = 'none';
@@ -7930,7 +8049,7 @@
                 pb.collection('shared_lists').subscribe(listId, (e) => {
                     if (e.action === 'delete') { showShareLoadError(listId); return; }
                     const d = e.record;
-                    document.getElementById('shareCodeDisplay').value = d.shareCode;
+                    setShareCode(d.shareCode);
                     loadCollaborateAdminControls(listId, d.isActive !== false, d.participants);
                 }).then(fn => { unsub = fn; }).catch(() => {});
                 return () => { if (unsub) unsub(); };
@@ -7999,49 +8118,62 @@
             console.log('Loading admin controls, isActive:', isActive);
 
             const adminDiv = document.getElementById('shareAdminControls');
-            const toggleBtn = document.getElementById('collaborateToggleSharingBtn');
+            const toggleTrack = document.getElementById('collaborateToggleSwitchTrack');
+            const toggleIcon = document.getElementById('shareToggleIcon');
+            const toggleTitle = document.getElementById('shareToggleTitle');
             const statusText = document.getElementById('collaborateSharingStatusText');
 
-            // Oppdater deltakerliste
+            // Render avatar stack + deltakerliste
             const participantsList = document.getElementById('collaborateParticipantsList');
             if (participants && participants.length > 0) {
-                participantsList.innerHTML = participants.map((p, idx) => {
+                const avatarsHtml = (() => {
+                    const shown = participants.slice(0, 3);
+                    const rest = participants.length - 3;
+                    const avs = shown.map((p, i) => {
+                        const cls = i === 0 ? 'share-av-owner' : 'share-av-guest';
+                        const letter = (p.nickname || '?')[0].toUpperCase();
+                        return `<div class="share-av ${cls}">${letter}</div>`;
+                    }).join('');
+                    const moreAv = rest > 0 ? `<div class="share-av share-av-more">+${rest}</div>` : `<div class="share-av share-av-more">+</div>`;
+                    const names = participants.slice(0, 2).map(p => `<strong style="color:#1e293b;">${p.nickname}</strong>`).join(' og ');
+                    const suffix = participants.length > 2 ? ` + ${participants.length - 2} til` : ' er koblet til';
+                    return `<div style="display:flex;align-items:center;gap:0;margin-bottom:12px;">
+                        <div class="share-avatars">${avs}${moreAv}</div>
+                        <span style="font-size:13px;color:#64748b;">${names}${suffix}</span>
+                    </div>`;
+                })();
+
+                const detailRows = participants.map((p, idx) => {
                     const joinedDate = p.joinedAt ? new Date(p.joinedAt).toLocaleDateString('nb-NO') : '';
                     const isLast = idx === participants.length - 1;
                     const isListesjef = p.nickname === 'Listesjef';
                     const isMe = p.userId === auth.currentUser?.uid;
-
-                    return `<div style="padding: 8px 0; ${!isLast ? 'border-bottom: 1px solid rgba(0,0,0,0.04);' : ''} font-size: 13px; color: #1d1d1f; display: flex; align-items: center; justify-content: space-between;">
-                        <div>
-                            <span style="font-weight: 500;">${p.nickname}</span> ${joinedDate ? `<span style="color: #86868b; font-size: 12px; margin-left: 4px;">${joinedDate}</span>` : ''}
-                        </div>
-                        ${isMe ? `<button onclick="changeMyNickname('${listId}')" style="padding: 4px 8px; background: rgba(217, 119, 6, 0.1); color: #d97706; border: 1px solid rgba(217, 119, 6, 0.2); border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 500;">Endre</button>` : ''}
-                        ${!isListesjef && !isMe ? `<button onclick="removeParticipant('${listId}', '${p.userId}')" style="padding: 4px 8px; background: rgba(255, 59, 48, 0.1); color: #ff3b30; border: 1px solid rgba(255, 59, 48, 0.2); border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 500;">Fjern</button>` : ''}
+                    return `<div style="padding:7px 0;${!isLast ? 'border-bottom:1px solid rgba(0,0,0,0.04);' : ''}font-size:13px;color:#1d1d1f;display:flex;align-items:center;justify-content:space-between;">
+                        <div><span style="font-weight:500;">${p.nickname}</span>${joinedDate ? ` <span style="color:#86868b;font-size:12px;">${joinedDate}</span>` : ''}</div>
+                        ${isMe ? `<button onclick="changeMyNickname('${listId}')" style="padding:4px 8px;background:rgba(217,119,6,0.1);color:#d97706;border:1px solid rgba(217,119,6,0.2);border-radius:6px;cursor:pointer;font-size:11px;font-weight:500;flex:none;min-width:auto;">Endre</button>` : ''}
+                        ${!isListesjef && !isMe ? `<button onclick="removeParticipant('${listId}', '${p.userId}')" style="padding:4px 8px;background:rgba(255,59,48,0.1);color:#ff3b30;border:1px solid rgba(255,59,48,0.2);border-radius:6px;cursor:pointer;font-size:11px;font-weight:500;flex:none;min-width:auto;">Fjern</button>` : ''}
                     </div>`;
                 }).join('');
+                participantsList.innerHTML = avatarsHtml + detailRows;
             } else {
-                participantsList.innerHTML = '<div style="color: #86868b; font-size: 13px;">Ingen deltakere ennå</div>';
+                participantsList.innerHTML = '<div style="color:#86868b;font-size:13px;">Ingen deltakere ennå</div>';
             }
 
-            // Oppdater toggle-knapp og status
+            // Oppdater visuell toggle
             if (isActive) {
-                toggleBtn.textContent = 'Deaktiver';
-                toggleBtn.style.background = 'rgba(255, 59, 48, 0.1)';
-                toggleBtn.style.color = '#ff3b30';
-                toggleBtn.style.border = '1px solid rgba(255, 59, 48, 0.2)';
+                toggleTrack.classList.add('on');
+                toggleIcon.textContent = '🔒';
+                toggleTitle.textContent = 'Deling er aktiv';
                 statusText.textContent = 'Andre kan koble seg til med koden';
             } else {
-                toggleBtn.textContent = 'Aktiver';
-                toggleBtn.style.background = 'rgba(52, 199, 89, 0.1)';
-                toggleBtn.style.color = '#34c759';
-                toggleBtn.style.border = '1px solid rgba(52, 199, 89, 0.2)';
-                statusText.textContent = 'Deling er pausert - ingen kan koble seg til';
+                toggleTrack.classList.remove('on');
+                toggleIcon.textContent = '🔓';
+                toggleTitle.textContent = 'Deling er pauset';
+                statusText.textContent = 'Slå på for å la nye koble seg til';
             }
 
-            // Lagre listId for senere bruk
             adminDiv.setAttribute('data-list-id', listId);
             adminDiv.setAttribute('data-is-active', isActive);
-
             adminDiv.style.display = 'block';
         }
 
@@ -8050,16 +8182,33 @@
 
             const participantsList = document.getElementById('participantViewList');
             if (participants && participants.length > 0) {
-                participantsList.innerHTML = participants.map((p, idx) => {
+                const avatarsHtml = (() => {
+                    const shown = participants.slice(0, 3);
+                    const rest = participants.length - 3;
+                    const avs = shown.map((p, i) => {
+                        const cls = i === 0 ? 'share-av-owner' : 'share-av-guest';
+                        const letter = (p.nickname || '?')[0].toUpperCase();
+                        return `<div class="share-av ${cls}">${letter}</div>`;
+                    }).join('');
+                    const moreAv = rest > 0 ? `<div class="share-av share-av-more">+${rest}</div>` : '';
+                    const names = participants.slice(0, 2).map(p => `<strong style="color:#1e293b;">${p.nickname}</strong>`).join(' og ');
+                    const suffix = participants.length > 2 ? ` + ${participants.length - 2} til er koblet til` : ' er koblet til';
+                    return `<div style="display:flex;align-items:center;gap:0;margin-bottom:12px;">
+                        <div class="share-avatars">${avs}${moreAv}</div>
+                        <span style="font-size:13px;color:#64748b;">${names}${suffix}</span>
+                    </div>`;
+                })();
+
+                const detailRows = participants.map((p, idx) => {
                     const joinedDate = p.joinedAt ? new Date(p.joinedAt).toLocaleDateString('nb-NO') : '';
                     const isLast = idx === participants.length - 1;
-
-                    return `<div style="padding: 8px 0; ${!isLast ? 'border-bottom: 1px solid rgba(0,0,0,0.04);' : ''} font-size: 13px; color: #1d1d1f;">
-                        <span style="font-weight: 500;">${p.nickname}</span> ${joinedDate ? `<span style="color: #86868b; font-size: 12px; margin-left: 4px;">${joinedDate}</span>` : ''}
+                    return `<div style="padding:7px 0;${!isLast ? 'border-bottom:1px solid rgba(0,0,0,0.04);' : ''}font-size:13px;color:#1d1d1f;">
+                        <span style="font-weight:500;">${p.nickname}</span>${joinedDate ? ` <span style="color:#86868b;font-size:12px;">${joinedDate}</span>` : ''}
                     </div>`;
                 }).join('');
+                participantsList.innerHTML = avatarsHtml + detailRows;
             } else {
-                participantsList.innerHTML = '<div style="color: #86868b; font-size: 13px;">Ingen deltakere ennå</div>';
+                participantsList.innerHTML = '<div style="color:#86868b;font-size:13px;">Ingen deltakere ennå</div>';
             }
         }
 
@@ -8907,7 +9056,6 @@
                 // Update item category locally
                 item.category = category;
 
-                // Send for approval with the suggested category
                 await submitItemForApproval(item.name, category);
 
                 saveToStorage();
